@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super Žaidimų Pasaulis – žaisk NEMOKAMAI!</title>
+<style>
+body{margin:0;background:#7b1fa2 repeating-linear-gradient(135deg,#8e24aa 0 18px,#7b1fa2 18px 36px);font-family:"Comic Sans MS","Comic Sans",cursive,sans-serif;color:#fff;user-select:none}
+#w{max-width:860px;margin:0 auto;padding:4px 6px 10px}
+#top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:40px;font-weight:bold;line-height:1;margin:2px 0;color:#fff;background:linear-gradient(#ff8ad8 0%,#ff2fa0 48%,#c2007a 50%,#ff5cc0 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:3px #3b0060;filter:drop-shadow(3px 3px 0 #ffe14d) drop-shadow(5px 5px 0 #000);transform:rotate(-1.5deg)}
+#hud{text-align:right;font-size:14px;text-shadow:2px 2px #000}
+#hud button{font-size:13px;padding:3px 10px;margin:2px;border-width:3px}
+#cw{position:relative}
+canvas{width:100%;display:block;border:6px solid #ffe14d;outline:4px solid #000;box-sizing:border-box;background:#f3b58f;touch-action:none}
+#ov{position:absolute;inset:6px;background:rgba(60,0,90,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;font-size:20px}
+#ov h1{margin:0 0 8px;font-size:34px;color:#ffe14d;text-shadow:3px 3px #000}
+#bar{background:linear-gradient(#fff6a8,#ffc83a);border:4px solid #000;border-radius:12px;color:#000;padding:6px 10px;margin:6px 0;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#t{font-size:18px;flex:1;min-width:240px}
+button{font:inherit;font-size:19px;font-weight:bold;padding:8px 16px;margin:3px;border:4px solid #000;border-radius:26px;background:linear-gradient(#9ff,#17a9d6 50%,#0a86b8 52%,#38c8f0);color:#fff;text-shadow:2px 2px #000;box-shadow:0 5px #035;cursor:pointer}
+button:hover{filter:brightness(1.2) hue-rotate(-40deg);transform:rotate(-2deg) scale(1.05)}
+#tb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:4px 0}
+.tile{width:92px;text-align:center;cursor:grab;border:4px solid #fff;outline:3px solid #000;border-radius:14px;padding:4px 0 3px;box-shadow:0 5px 0 #000;position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;right:0;top:0;height:46%;background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,.05))}
+.tile img{width:62px;height:62px;display:block;margin:0 auto;pointer-events:none;position:relative}
+.tile b{display:block;font-size:13px;text-shadow:2px 2px #000;position:relative}
+.tile:nth-child(4n+1){background:#ff3fa4}.tile:nth-child(4n+2){background:#9b4dff}.tile:nth-child(4n+3){background:#1ec8c8}.tile:nth-child(4n){background:#3b82ff}
+.tile.sel{background:#ffe14d!important;animation:bn .5s infinite alternate}.tile.sel b{color:#c00}
+.off{opacity:.45;pointer-events:none}
+@keyframes bn{to{transform:translateY(-6px)}}
+.bl{animation:bl .6s steps(2) infinite;color:#ffe14d;font-weight:bold}@keyframes bl{50%{opacity:0}}
+/* ===== RETRO FLASH PORTALAS (pradinis ekranas) ===== */
+html.pp,html.pp body{overflow:hidden}
+#portal{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;font-family:"Comic Sans MS","Comic Sans",cursive,sans-serif;color:#fff;background:#18c4c4 radial-gradient(circle,#5ff0ee 0 5px,transparent 6px) 0 0/34px 34px}
+#pH{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px 8px;background:linear-gradient(#ff9be0,#ff2fa0 55%,#c2007a 57%,#ff4fb4);border-bottom:6px solid #ffe14d;box-shadow:0 5px 0 #000}
+#pLogo{font:900 46px/1 Impact,"Arial Black",sans-serif;color:#fff;-webkit-text-stroke:3px #3b0060;paint-order:stroke fill;text-shadow:3px 3px 0 #ffe14d,6px 6px 0 #000;transform:rotate(-1.5deg);letter-spacing:1px}
+#pLogo small{display:block;font:bold 15px "Comic Sans MS",cursive;-webkit-text-stroke:0;color:#fff;text-shadow:2px 2px #3b0060;letter-spacing:0}
+#pHit{text-align:right;font-size:13px;text-shadow:2px 2px #3b0060}
+#pHit b{display:inline-block;background:#000;color:#3f3;font:bold 18px "Courier New",monospace;padding:1px 6px;border:2px inset #888;letter-spacing:3px;text-shadow:none}
+#pTabs{display:flex;gap:8px;padding:10px 18px 0;flex-wrap:wrap}
+.tab{cursor:pointer;font-weight:bold;font-size:17px;padding:6px 18px 4px;border:4px solid #000;border-bottom:0;border-radius:16px 16px 0 0;background:linear-gradient(#c58bff,#7b1fa2);text-shadow:2px 2px #000}
+.tab:hover{filter:brightness(1.2)}
+.tab.on{background:linear-gradient(#fffbc0,#ffe14d);color:#c2007a;text-shadow:none;padding-bottom:8px;margin-bottom:-4px;position:relative}
+#pMar{margin:0 18px;background:#000;color:#ffe14d;font-weight:bold;font-size:14px;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:clip;border:4px solid #ffe14d;border-bottom-width:0}
+#pBody{flex:1;min-height:0;display:flex;gap:14px;padding:0 18px 8px}
+#pGal{flex:1;min-width:0;overflow-y:scroll;border:6px solid #ffe14d;outline:4px solid #000;background:#fff0fb repeating-linear-gradient(90deg,#ffe4f6 0 22px,#fff0fb 22px 44px);padding:12px 14px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 16px;align-content:start;scrollbar-color:#ff2fa0 #ffd0f0}
+#pGal::-webkit-scrollbar{width:24px}#pGal::-webkit-scrollbar-track{background:#ffd0f0;border-left:3px solid #000}
+#pGal::-webkit-scrollbar-thumb{background:linear-gradient(90deg,#ff9be0,#ff2fa0);border:3px solid #000;border-radius:12px}
+.rb{grid-column:1/-1;margin:4px 0 0;align-self:start;justify-self:start;font:900 24px Impact,"Arial Black",sans-serif;letter-spacing:1px;padding:3px 30px 3px 16px;color:#fff;background:linear-gradient(#ff7ad0,#c2007a);border:4px solid #000;box-shadow:4px 4px 0 #3b0060;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%);text-shadow:2px 2px #3b0060}
+.rb.t2{background:linear-gradient(#5ff,#0a86b8)}.rb.t3{background:linear-gradient(#b890ff,#6a1fd0)}
+.cd{--b:#ff2fa0;position:relative;cursor:pointer;background:var(--b);border:5px solid var(--b);outline:3px solid #000;border-radius:14px;box-shadow:0 6px 0 #000;transition:transform .15s}
+.cd:hover,.cd:focus-visible{transform:translateY(-4px) rotate(-1deg) scale(1.03);z-index:2;outline-color:#ffe14d}
+.cd.hide,.rb.hide{display:none}
+.cv{position:relative;overflow:hidden;border-radius:8px;border:3px solid #000;line-height:0}
+.cv svg{display:block;width:100%;aspect-ratio:300/220}
+.cv::after{content:"";position:absolute;left:0;right:0;top:0;height:42%;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0))}
+.nm{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:bold;padding:4px 4px 1px;text-shadow:1px 1px #000;white-space:nowrap}
+.nm i{font-style:normal;color:#ffe14d}
+.stk{position:absolute;right:-12px;top:-12px;z-index:3;background:#e8132b;color:#fff;font:900 15px Impact,sans-serif;padding:2px 9px;border:3px solid #000;border-radius:50%;transform:rotate(14deg);box-shadow:2px 2px #000}
+#pSide{width:190px;flex:none;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.bx{border:5px solid #ffe14d;outline:3px solid #000;background:#3b0060;padding:8px;text-shadow:2px 2px #000}
+.bx h4{margin:0 0 4px;font:900 20px Impact,sans-serif;color:#ffe14d}
+.bx ol{margin:0;padding-left:20px}.bx li{margin:3px 0}
+.ad{cursor:pointer;text-align:center;background:linear-gradient(#fffbc0,#ffe14d);color:#c2007a;text-shadow:none;font-weight:bold;font-size:17px;padding:12px 6px}
+.ad b{display:block;font:900 30px Impact,sans-serif;color:#e8132b;animation:bl .8s steps(2) infinite}
+.ad:hover{filter:brightness(1.1)}
+#pFoot{background:#3b0060;color:#ffe14d;text-align:center;font-size:12px;padding:3px;border-top:4px solid #000}
+/* paleidimo ekranas */
+#launch{position:fixed;z-index:200;display:none;overflow:hidden;background:#6a1fd0 repeating-conic-gradient(at 50% 45%,#8e24aa 0 7.5deg,#2ad4d4 7.5deg 15deg);transition:left .7s cubic-bezier(.6,0,.2,1),top .7s cubic-bezier(.6,0,.2,1),width .7s cubic-bezier(.6,0,.2,1),height .7s cubic-bezier(.6,0,.2,1)}
+#launch.go{left:0!important;top:0!important;width:100vw!important;height:100vh!important}
+#lSvg{position:absolute;left:50%;top:50%;height:100%;aspect-ratio:300/220;transform:translate(-50%,-50%);transition:height .7s cubic-bezier(.6,0,.2,1),top .7s cubic-bezier(.6,0,.2,1)}
+#lSvg svg{display:block;width:100%;height:100%}
+#launch.go #lSvg{height:74%;top:44%;border:8px solid #ffe14d;outline:5px solid #000;box-shadow:0 12px 0 5px #000}
+#lBar,#lPlay,#lBack{position:absolute;opacity:0;pointer-events:none;transition:opacity .3s}
+#launch.go #lBar,#launch.go #lBack{opacity:1}
+#lBack{left:16px;top:14px;color:#fff;font-weight:bold;font-size:18px;text-shadow:2px 2px #000;cursor:pointer;background:#000a;padding:4px 12px;border-radius:14px}
+#launch.go #lBack{pointer-events:auto}
+#lBar{left:50%;bottom:5vh;width:min(520px,70vw);transform:translateX(-50%);height:34px;border:5px solid #000;background:#fff;border-radius:20px;overflow:hidden;color:#000;font-weight:bold;text-align:center;line-height:24px}
+#lBar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#9ff,#17a9d6 50%,#0a86b8 52%,#38c8f0)}
+#lBar span{position:relative}
+#launch.go #lBar i{animation:ld 1.1s .8s steps(14) forwards}
+@keyframes ld{to{width:100%}}
+#launch.rdy #lBar{opacity:0}
+#lPlay{left:50%;bottom:3vh;transform:translateX(-50%);font:900 clamp(40px,7vh,70px) Impact,"Arial Black",sans-serif;letter-spacing:3px;padding:6px 64px 10px;border:6px solid #000;border-radius:60px;color:#fff;-webkit-text-stroke:2px #3b0060;paint-order:stroke fill;text-shadow:3px 3px #000;background:linear-gradient(#fff6a8 0,#ffc83a 48%,#ff8a00 52%,#ffd84d 100%);box-shadow:0 9px 0 #000,0 0 0 5px #ffe14d,0 0 40px #fff8}
+#launch.rdy #lPlay{opacity:1;pointer-events:auto;animation:pl .7s infinite alternate}
+#launch.rdy #lPlay:hover{filter:brightness(1.12) hue-rotate(-25deg)}
+@keyframes pl{to{transform:translateX(-50%) scale(1.07)}}
+/* netikras dialogas */
+#dlg{position:fixed;inset:0;z-index:300;background:#0006;display:none;align-items:center;justify-content:center}
+#dlg .win{width:min(420px,90vw);background:#d4d0c8;border:3px outset #fff;color:#000;font:15px Tahoma,Arial,sans-serif;text-shadow:none;box-shadow:6px 6px 0 #0008}
+#dlg .tt{background:linear-gradient(90deg,#0a246a,#a6caf0);color:#fff;font-weight:bold;padding:3px 8px}
+#dlg .bd{display:flex;gap:14px;align-items:center;padding:18px 16px}
+#dlg .ic{flex:none;width:36px;height:36px;border-radius:50%;background:#e00;color:#fff;font:900 24px/36px Arial;text-align:center}
+#dlg button{display:block;margin:0 auto 14px;font:15px Tahoma,Arial,sans-serif;font-weight:normal;color:#000;text-shadow:none;background:#d4d0c8;border:2px outset #fff;border-radius:0;box-shadow:none;padding:3px 34px}
+#dlg button:hover{filter:none;transform:none}
+@media(max-width:900px){#pSide{display:none}#pLogo{font-size:30px}}
+</style></head><body>
+<!-- ===== RETRO FLASH PORTALAS ===== -->
+<div id="portal">
+ <div id="pH"><div id="pLogo">SUPER ŽAIDIMŲ PASAULIS<small>www.superzaidimai.lt – #1 nemokamų žaidimų svetainė mergaitėms! ★</small></div>
+  <div id="pHit">Tu esi mūsų lankytojas Nr.<br><b>0413227</b></div></div>
+ <div id="pTabs"></div>
+ <div id="pMar">★ NAUJA! ★ Daugiau nei 12 žaidimų! ★ Visiškai NEMOKAMAI! ★ Reikalingas Flash Player 10 (jau įdiegtas, patikėk) ★ Geriausiai matoma 1024×768 ★</div>
+ <div id="pBody"><div id="pGal"></div>
+  <div id="pSide">
+   <div class="bx ad" id="pAd"><b>LAIMĖJAI!</b>Tu esi 1 000 000-asis lankytojas! Spausk čia!</div>
+   <div class="bx"><h4>TOP 5 ŠIANDIEN</h4><ol><li>Antakių avarija!</li><li>Pamišęs dantistas</li><li>Skubi akių pagalba</li><li>Princesės greitoji</li><li>Kalėdinė akių klinika</li></ol></div>
+   <div class="bx"><h4>PASTABA</h4>Jei žaidimas nesikrauna, perkrauk naršyklę. Arba kompiuterį. Arba modemą.</div>
+  </div></div>
+ <div id="pFoot">© 2011 Super Žaidimų Pasaulis. Visos teisės saugomos (kai kurios). Geriausiai matoma su Internet Explorer 8.</div>
+</div>
+<div id="launch"><div id="lBack">◄ Atgal į katalogą</div><div id="lSvg"></div><div id="lBar"><i></i><span>Kraunama… Flash Player bando atsikelti iš numirusiųjų…</span></div><button id="lPlay">ŽAISTI!</button></div>
+<div id="dlg"><div class="win"><div class="tt">Super Žaidimų Pasaulis – Pranešimas</div><div class="bd"><div class="ic">×</div><div id="dlgT"></div></div><button id="dlgOk">Gerai</button></div></div>
+
+<div id="w"><div id="top"><div class="logo">KALĖDINĖ AKIŲ KLINIKA</div><div id="hud"><span id="st"></span><br><button id="mu"></button></div></div>
+<div id="cw"><canvas id="c" width="800" height="500"></canvas><div id="ov"></div></div>
+<div id="bar"><div id="t"></div><div id="b"></div></div>
+<div id="tb"></div></div>
+<script>
+/* =====================================================================
+   REDAGAVIMAS – visi tekstai yra trijuose blokuose žemiau.
+   ZAIDIMO_TEKSTAI – meniu, mygtukai, įrankių pavadinimai, ataskaita, pabaiga.
+   PACIENTAI – vienas pacientas = vienas objektas. NAUJAS PACIENTAS:
+     nukopijuok objektą ir pakeisk laukus.
+     akys: black, hook, lens, hair, blood, poly, key, hetero, disco,
+           jaw, aniri, glitter, n
+     mg (minigame): tatu, kabl, les, plauk, kraujas, poly, raktas,
+           hetero, disco, sumus, aniri, blizg
+     irankis: pincetas, zirkles, kempine, svirkstas, skalpelis, vata,
+           lempa, sumustinis  (turi atitikti minigame!)
+     dg: diagnozės, PIRMA yra teisinga (maišomos pačios).
+     po: ką pacientas pasako po operacijos; ch: chaoso taškai.
+   GIMINE – atsakymai: [mygtukas, reakcija, atsisakyta 1 / pasidavė 0]
+   EILE – tvarka: 'p' = pacientas (nr.), 'g' = giminė (nr.).
+   ===================================================================== */
+const ASMENINIS_SVEIKINIMAS="P.S. Receptų neišrašinėk. Su meile – tavo ne visai tolima giminė.";
+const ZAIDIMO_TEKSTAI={
+ reklama:"★ NAUJIENA! Operuok pacientus NEMOKAMAI! Be registracijos! Be sąžinės! ★",
+ paantraste:"Kalėdų rytas. Sninga. Budėjimas. Eilė ilgiausia.",
+ pradeti:"ŽAISTI DABAR!",garsOn:"Garsas: ĮJUNGTAS",garsOff:"Garsas: IŠJUNGTAS",
+ pacientas:"Pacientas",metai:"m.",atspeta:"Atspėta",
+ ateina:"Kažkas įsibrauna į kabinetą…",diagnoze:"Greita diagnozė:",diagnozuoti:"DIAGNOZUOTI!",
+ teisingai:"TEISINGAI!",toliau:"TOLIAU!",lyg:"Pacientas išlekia pro duris…",
+ klaidos:["Drąsu, bet netiesa.","Pacientas užsirašė. Kitas gydytojas paneigs.","Skamba gražiai. Ne tam žmogui."],
+ netas:["Netinkamas įrankis! Pacientas nustebo.","Ne tas įrankis! Pacientas piktas.","Ne čia! Paimk kitą įrankį."],
+ irankiai:{lempa:"Lempa",pincetas:"Pincetas",zirkles:"Žirklės",kempine:"Kempinė",svirkstas:"Švirkštas",skalpelis:"Skalpelis",vata:"Vata",sumustinis:"Sumuštinis"},
+ mg:{tatu:"Paimk KEMPINĘ, laikyk pelę ir šveisk akį!",kabl:"Paimk PINCETĄ, užgriebk kabliuką ir TRAUK!",les:"Paimk PINCETĄ ir spaudyk akį – traukiam lęšius!",plauk:"Paimk ŽIRKLES ir spaudyk plaukelį!",kraujas:"Paimk ŠVIRKŠTĄ ir spaudyk akį – dirbtinės ašaros!",poly:"Paimk SKALPELĮ ir spaudyk papildomus vyzdžius!",raktas:"Paimk LEMPĄ ir spustelk akį!",hetero:"Paimk ŠVIRKŠTĄ ir spaudyk akį – keisim spalvą!",disco:"Paimk LEMPĄ ir spaudyk akį – žiūrim kristalus!",sumus:"Paimk SUMUŠTINĮ ir spaudyk – tegul kanda!",aniri:"Paimk KEMPINĘ ir šveisk vyzdį iki normalaus dydžio!",blizg:"Paimk VATĄ, laikyk pelę ir šluok blizgučius!"},
+ lesInfo:"Ištraukta lęšių",lesPask:"Atrodo viskas! Liko tik vienas mažas nekaltas lęšiukas…",lesBtn:"IŠTRAUKTI PASKUTINĮ",
+ garsai:["$?&!@&#","@&#$?&!","%$!!?","#$#!*","#$@!","???"],
+ ataskaita:"PAMAINOS ATASKAITA",aPriimta:"Priimta pacientų",aAtspeta:"Atspėta diagnozių",aNim:"Atsisakyta išrašyti Nimesilio",aLesiai:"Išimta kontaktinių lęšių",aKeisciausias:"Keisčiausias pacientas",aChaosas:"Klinikos chaoso lygis",
+ chaosas:["Ramu kaip kapinėse","Švelnus kalėdinis sumišimas","Visiškas chaosas","Plyšinė lempa verkia"],
+ sveikinimas:"Sveikiname! Dar viena Kalėdų pamaina sėkmingai išgyventa.<br><br>Tegul pacientai būna ramūs, plyšinė lempa veikia, kontaktiniai lęšiai patys išsiima, o tolimi giminaičiai pamiršta tavo telefono numerį.<br><br><b>Linksmų Kalėdų, Gydytoja!</b>",
+ isNaujo:"ŽAISTI IŠ NAUJO",
+ koridorius:["Koridoriuje pažįstamas balsas: „Ar daktaras viduj? Vienu klausimėliu.“","Aš labai greitai užeisiu tik paklausti.","Koridoriuje stovi dviese. Vienas jau šnibžda apie Nimesilį.","Kur eilės galas? Aš labai greitai, atsiprašau"],
+ gimine:"Pakankamai tolima giminė",lentele:"KABINETAS 7",
+};
+const PACIENTAI=[
+{vardas:"Mantas",amzius:24,kas:"akies obuolio tatuiruotės entuziastas",akys:"black",mg:"tatu",irankis:"kempine",ch:3,intro:"„Man padarė tatūškę, dabar nieko nematau.“",dg:["Skleros tatuiruotė","Labai blogas pirmadienis","Per daug žiūrėjo į ekraną"],po:"„Gal galit rekomenduot spalvą kitam kartui?“"},
+{vardas:"Algirdas",amzius:52,kas:"žmogus su žvejybos kabliuku akyje",akys:"hook",mg:"kabl",irankis:"pincetas",ch:3,intro:"„Praeitą kartą užkliudžiau medį ir nutraukiau plūdę. Ačiū dievui, šįkart aky:).“",dg:["Svetimkūnis (kabliukas)","Heterochromija","Žvejo sindromas „aš tik žiūrėjau“"],po:"„Dėkui! Grąžinkit, prisirišiu atgal.“"},
+{vardas:"Tomas",amzius:31,kas:"lęšių kolekcininkas",akys:"lens",mg:"les",irankis:"pincetas",ch:7,intro:"„Kažkas negerai su akimi. Jaučiu… susigrūdimą.“",dg:["Lęšių kaupimosi sindromas","Konjunktyvitas","Labai blogas pirmadienis"],po:"„Aš maniau, kad ten buvo tik du.“<br>„Tai paaiškina, kodėl pastaruosius metus mačiau taip gerai.“"},
+{vardas:"Rimutė",amzius:41,kas:"plaukuota akis",akys:"hair",mg:"plauk",irankis:"zirkles",ch:4,intro:"„Gal turit žirklučių? Tik patrumpinti.“",dg:["Limbinis dermoidas su plaukeliu","Pasimetusi blakstiena","Alergija Kalėdoms"],po:"„Dabar jis ilgesnis. Bet bent stilingas.“"},
+{vardas:"Vladas",amzius:38,kas:"akivaizdžiai ne vampyras (!)",akys:"blood",mg:"kraujas",irankis:"svirkstas",ch:3,intro:"„Čia nuo sausumo. Aš ne vampyras. Kodėl visi to klausia?“",dg:["Hemolakrija (kraujo ašaros)","Sausų akių sindromas","Per daug siaubo filmų"],po:"„Hm… tik nuo sausumo. Aš ne vampyras.“"},
+{vardas:"Giedrius",amzius:29,kas:"keturi vyzdžiai",akys:"poly",mg:"poly",irankis:"skalpelis",ch:2,intro:"„Tai aš dabar matau keturis kartus geriau?“",dg:["Polikorija","Katarakta","Labai blogas pirmadienis"],po:"„Dabar tik vienas vyzdys. Kur dingo likę trys? Aš juos mylėjau.“"},
+{vardas:"Vaida",amzius:35,kas:"rakto skylutės akis",akys:"key",mg:"raktas",irankis:"lempa",ch:3,intro:"„Ar galiu atrakinti duris, žiūrėdama į spyną?“",dg:["Koloboma","Heterochromija","Per daug žiūrėjo į ekraną"],po:"„SPRAGT! Spyna atsidarė. Dabar atrakinsiu visą kabinetą.“"},
+{vardas:"Rokas",amzius:27,kas:"gamyklinis brokas",akys:"hetero",mg:"hetero",irankis:"svirkstas",ch:2,intro:"„Gamykloje sumaišė spalvas. Aš tai jaučiu.“",dg:["Heterochromija","Koloboma","Labai blogas pirmadienis"],po:"„Dabar abi akys vienodos. Nebeatrodau kaip haskis.“"},
+{vardas:"Eglė",amzius:45,kas:"diskotekos tinklainė",akys:"disco",mg:"disco",irankis:"lempa",ch:3,intro:"„Ar galima pridėti blizgučių? Kalėdos juk.“",dg:["Bietti kristalinė distrofija","Per daug žiūrėjo į ekraną","Labai blogas pirmadienis"],po:"„Diskoteka!“"},
+{vardas:"Vytas",amzius:33,kas:"šokantis vokas",akys:"jaw",mg:"sumus",irankis:"sumustinis",ch:3,intro:"„Kai kramtau, man vokas šokinėja. Sumuštinis tai mato.“",dg:["Marcus Gunn fenomenas","Alergija šaltalankiams","Labai blogas pirmadienis"],po:"„Skanu buvo. Vokas šventė kartu.“"},
+{vardas:"Dainius",amzius:40,kas:"milžiniškas vyzdys",akys:"aniri",mg:"aniri",irankis:"kempine",ch:2,intro:"„Ar galima vyzdį sumažinti iki normalaus?“",dg:["Aniridija","Per daug tamsios kavos","Labai blogas pirmadienis"],po:"„Normalus! … Bet kodėl jis toks mažas? Man liūdna.“"},
+{vardas:"Kalėdų Laima",amzius:36,kas:"blizgučių apokalipsė",akys:"glitter",mg:"blizg",irankis:"vata",ch:8,finale:true,intro:"„Dabar bent jau visi mato, kad esu Kalėdų žmogus.“",dg:["Blizgučiai ant akies","Gamintojo klaida","Per daug žiūrėjo į ekraną"],po:"„Oi… man čiaudulys.“ <b>ČIAUDULYS. BLIZGUČIŲ SPROGIMAS.</b>"}
+];
+const GIMINE=[
+{sakinys:"„Nu tai gal Amoksicilino išrašysi? Pagersiu tik dvi dienas. Likusius pasiliksiu kitam kartui.“",atsakymai:[["Ne.","„Nu tai mes gi giminės.“ Vis tiek ne.",1],["Čia ne vaistinė.","„Praeitą kartą pusbrolio žmonos kaimynui išrašei.“",1]]},
+{sakinys:"„Aš vėl. Jau su sąrašu kitam mėnesiui. Nimesilio irgi – dėl viso pikto. Aš niekam nesakysiu.“",atsakymai:[["Registruokitės konsultacijai.","„Su tavim? Tai ką, saviems nebegalima padėti?“",1],["Prašau išeiti iš kabineto.","„Eisiu. Bet I be back, kaip sakė ten tas.“",1]]},
+{dvi:true,sakinys:"„Čia vyro sesers geriausias draugas. Jam tik Nimesilio. Aš atvedžiau, kad nebūtų vienam baisu.“",atsakymai:[["Ne. Abiem.","„Aš žinau, kad tu gali. Tik nenori.“",1],["Ar jūs bent žinote, kam tie antibiotikai?","„Nu… dėl viso pikto?“",1]]},
+{sakinys:"„Paskutinį kartą šiemet! Nu bent vieną receptuką. Kalėdos juk. Mandarinų atnešiau.“",atsakymai:[["Ne. Mandarinus paimsiu.","Išeina. Mandarinų neatidavė.",1],["Gerai… vieną.","„Žinojau! Onutei tavo numerį duosiu.“ Klaida. Didelė klaida.",0]]}
+];
+const EILE=[['p',0],['p',1],['g',0],['p',2],['p',3],['p',4],['g',1],['p',5],['p',6],['g',2],['p',7],['p',8],['p',9],['g',3],['p',10],['p',11]];
+/* ===================== ĮRANKIŲ PIEŠINIAI (SVG) ===================== */
+const MG='<defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#bfcddb"/><stop offset=".75" stop-color="#7e92a8"/><stop offset="1" stop-color="#e3ecf5"/></linearGradient></defs>',
+ ROT=s=>`<g transform="rotate(45 50 50)">${s}</g>`,ST='stroke="#222" stroke-width="3"';
+const TOOLS={
+lempa:{h:[15,15],s:ROT(`<path d="M12 50 L-30 20 L-30 80Z" fill="rgba(255,240,100,.35)"/><rect x="28" y="38" width="70" height="24" rx="8" fill="#2c3ea0" ${ST}/><rect x="40" y="38" width="5" height="24" fill="#ffd54a"/><rect x="52" y="38" width="3" height="24" fill="#ffd54a"/><path d="M12 43 L28 38 L28 62 L12 57Z" fill="url(#m)" ${ST}/><circle cx="11" cy="50" r="8" fill="#fffbb0" ${ST}/>`)},
+pincetas:{h:[15,15],s:ROT(`<path d="M2 49 L90 39M2 51 L90 61" stroke="#222" stroke-width="10" stroke-linecap="round"/><path d="M2 49 L90 39M2 51 L90 61" stroke="url(#m)" stroke-width="6" stroke-linecap="round"/><path d="M50 45 L84 40.5 L84 46 L50 49ZM50 55 L84 59.5 L84 54 L50 51Z" fill="#ff4fa3" stroke="#222" stroke-width="2"/><rect x="88" y="38" width="9" height="24" rx="4" fill="url(#m)" ${ST}/>`)},
+zirkles:{h:[15,15],s:ROT(`<path d="M2 38 L58 50 L50 58Z" fill="url(#m)" ${ST}/><path d="M2 62 L58 50 L50 42Z" fill="url(#m)" ${ST}/><path d="M55 50 L80 68M55 50 L80 32" stroke="#222" stroke-width="8" stroke-linecap="round"/><circle cx="87" cy="73" r="12" fill="none" stroke="#ff4fa3" stroke-width="8"/><circle cx="87" cy="27" r="12" fill="none" stroke="#3b82ff" stroke-width="8"/><circle cx="54" cy="50" r="5" fill="#fc0" stroke="#222" stroke-width="2"/>`)},
+kempine:{h:[50,50],s:`<g transform="rotate(-20 50 50)"><rect x="12" y="28" width="76" height="44" rx="14" fill="#ffd93b" ${ST}/><rect x="12" y="58" width="76" height="14" rx="7" fill="#2fbf4a" ${ST}/><g fill="#e3a900"><circle cx="28" cy="40" r="4"/><circle cx="50" cy="36" r="5"/><circle cx="68" cy="42" r="4"/><circle cx="40" cy="50" r="3"/><circle cx="76" cy="52" r="3"/></g><path d="M22 34 Q50 28 78 34" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/></g>`},
+svirkstas:{h:[15,15],s:ROT(`<path d="M0 50 L24 50" stroke="#ccd" stroke-width="3"/><rect x="24" y="40" width="52" height="20" rx="4" fill="#e8f7ff" ${ST}/><rect x="28" y="43" width="38" height="14" fill="#2fe06b"/><path d="M36 40v6M44 40v6M52 40v6M60 40v6" stroke="#222" stroke-width="2"/><rect x="74" y="32" width="5" height="36" fill="#ff4fa3" ${ST}/><rect x="79" y="47" width="14" height="6" fill="#999" ${ST}/><rect x="93" y="37" width="6" height="26" rx="3" fill="#ff4fa3" ${ST}/>`)},
+skalpelis:{h:[15,15],s:ROT(`<path d="M2 53 L34 42 L50 42 L50 58 L34 58Z" fill="url(#m)" ${ST}/><rect x="48" y="43" width="50" height="14" rx="6" fill="#6b5bd6" ${ST}/><rect x="62" y="43" width="6" height="14" fill="#ff3b3b"/><path d="M76 45v10M82 45v10M88 45v10" stroke="#222" stroke-width="2"/>`)},
+vata:{h:[24,24],s:ROT(`<rect x="14" y="47" width="84" height="6" rx="3" fill="#e8c28a" ${ST}/><circle cx="14" cy="50" r="12" fill="#fff" stroke="#bbb" stroke-width="2"/><circle cx="8" cy="44" r="6" fill="#fff" stroke="#ccc" stroke-width="2"/><circle cx="9" cy="57" r="6" fill="#fff" stroke="#ccc" stroke-width="2"/><circle cx="22" cy="50" r="8" fill="#fff" stroke="#ccc" stroke-width="2"/>`)},
+sumustinis:{h:[50,50],s:`<rect x="10" y="68" width="80" height="14" rx="7" fill="#d9954a" ${ST}/><path d="M8 66 Q20 58 30 66 T50 66 T70 66 T92 66 L92 60 L8 60Z" fill="#43c04d" stroke="#222" stroke-width="2.5"/><rect x="12" y="52" width="76" height="9" fill="#ffd23b" stroke="#222" stroke-width="2.5"/><ellipse cx="30" cy="48" rx="14" ry="5" fill="#e53935" stroke="#222" stroke-width="2.5"/><ellipse cx="62" cy="48" rx="14" ry="5" fill="#e53935" stroke="#222" stroke-width="2.5"/><path d="M8 46 Q8 14 50 14 Q92 14 92 46Z" fill="#eaa955" ${ST}/><g fill="#fff3c8"><ellipse cx="35" cy="28" rx="4" ry="2"/><ellipse cx="55" cy="24" rx="4" ry="2"/><ellipse cx="70" cy="32" rx="4" ry="2"/><ellipse cx="45" cy="36" rx="4" ry="2"/></g>`}
+};
+for(const k in TOOLS){const o=TOOLS[k];o.img=new Image();o.img.src='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${MG}${o.s}</svg>`)}
+/* ===================== VARIKLIS ===================== */
+const ZT=ZAIDIMO_TEKSTAI,$=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),FN='"Comic Sans MS",cursive';
+let S={},t=0,P=[],M={x:0,y:0,down:false,in:false},mute=false,au;
+const rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+const rng=s=>()=>(s=s*16807%2147483647)/2147483647;
+const SKN=[['#ffe2c6','#f3b58f','#c98258'],['#f6c9a0','#e2a070','#b77348'],['#ffeede','#f8cfae','#d9966c'],['#d9a073','#b9764b','#8a5230']],
+ HR=['#4a2a0a','#151515','#d89a1e','#8a8a8a','#8a2a0a'],IH=[195,140,30,210,160,45],LC=['#e63946','#2a9d8f','#f4d35e','#3a86ff','#b5179e','#ff9f1c','#80ed99'],GC=['#ffe600','#ff2bd6','#00e5ff','#fff','#ff7a00','#52ff52'];
+const VE=(()=>{const r=rng(7),a=[];for(let i=0;i<18;i++){const sd=i%2?1:-1;let px=sd*285,py=10;const p=[[px,py]];for(let j=0;j<6;j++){px-=sd*(14+r()*22);py+=(r()-.5)*44;p.push([px,py])}a.push(p)}return a})();
+const SP=(()=>{const r=rng(3);return Array.from({length:30},()=>({x:(r()-.5)*560,y:(r()-.5)*220,a:r()*6}))})();
+function beep(f,d=.08,ty='square',v=.06){if(mute)return;try{au=au||new(window.AudioContext||window.webkitAudioContext)();const o=au.createOscillator(),g=au.createGain();o.type=ty;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(au.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,au.currentTime+d);o.stop(au.currentTime+d)}catch(e){}}
+function boomSnd(){for(let i=0;i<16;i++)setTimeout(()=>beep(60+Math.random()*500,.2,'sawtooth',.07),i*35)}
+$('mu').onclick=()=>{mute=!mute;$('mu').textContent=mute?ZT.garsOff:ZT.garsOn};
+function show(h,btns=[]){$('t').innerHTML=h;const b=$('b');b.innerHTML='';btns.forEach(([l,f])=>{const e=document.createElement('button');e.textContent=l;e.onclick=()=>{beep(520,.05);f()};b.appendChild(e)});$('st').textContent=S.i!=null&&!S.end?`${ZT.pacientas} ${Math.min(S.i,EILE.length)}/${EILE.length} | ${ZT.atspeta}: ${S.ok}`:''}
+function ov(h,btns){const o=$('ov');if(!h){o.style.display='none';return}o.style.display='flex';o.innerHTML=h+'<div></div>';btns.forEach(([l,f])=>{const e=document.createElement('button');e.textContent=l;e.onclick=()=>{beep(520,.05);f()};o.lastChild.appendChild(e)})}
+function pow(w,px=620,py=110){S.pow={w,t:55,x:px,y:py};beep(200,.2,'sawtooth')}
+function burst(n,k,ox,oy,big){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=3+Math.random()*(big?18:9);P.push({x:ox,y:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-5,k,c:k=='o'?rnd(LC):k=='d'?rnd(['#b00018','#e01030','#ff3050']):rnd(GC),r:k=='o'?16+Math.random()*(big?18:6):k=='d'?6+Math.random()*8:4+Math.random()*6,l:900,a:Math.random()*6})}}
+/* ----- tool toolbar ----- */
+function buildTB(){const tb=$('tb');tb.innerHTML='';for(const k in TOOLS){const d=document.createElement('div');d.className='tile';d.id='T'+k;d.innerHTML=`<img src="${TOOLS[k].img.src}"><b>${ZT.irankiai[k]}</b>`;d.onpointerdown=e=>{e.preventDefault();pick(k);S.fromTile=true;pm(e)};tb.appendChild(d)}}
+function pick(k){S.tool=k;beep(700,.05);for(const q in TOOLS)$('T'+q).classList.toggle('sel',q==k)}
+function tbOn(on){$('tb').classList.toggle('off',!on)}
+/* ----- veidas (statinis sluoksnis) ----- */
+function buildFace(p,eyes){
+ const f=document.createElement('canvas');f.width=800;f.height=500;const g=f.getContext('2d'),r=rng((p.i||0)*97+11),sk=SKN[(p.i||0)%4];
+ let gr=g.createRadialGradient(330,290,40,330,290,620);gr.addColorStop(0,sk[0]);gr.addColorStop(.55,sk[1]);gr.addColorStop(1,sk[2]);g.fillStyle=gr;g.fillRect(0,0,800,500);
+ for(let i=0;i<900;i++){g.fillStyle=`rgba(120,60,40,${r()*.14})`;g.fillRect(r()*800,r()*500,2,2)}
+ gr=g.createLinearGradient(0,0,110,0);gr.addColorStop(0,'rgba(100,30,10,.55)');gr.addColorStop(1,'rgba(100,30,10,0)');g.fillStyle=gr;g.fillRect(0,0,110,500);
+ gr=g.createLinearGradient(0,380,0,500);gr.addColorStop(0,'rgba(255,255,255,.18)');gr.addColorStop(1,'rgba(255,90,90,.25)');g.fillStyle=gr;g.fillRect(0,380,800,120);
+ const hc=HR[(p.i||0)%5];
+ eyes.forEach(e=>{g.save();g.translate(e.x,e.y);g.scale(e.s,e.s);
+  g.fillStyle='rgba(150,60,40,.2)';g.beginPath();g.ellipse(0,-120,320,80,0,0,7);g.fill();g.beginPath();g.ellipse(0,175,280,48,0,0,7);g.fill();
+  g.strokeStyle='rgba(110,40,25,.65)';g.lineWidth=9;g.beginPath();g.moveTo(-285,-90);g.bezierCurveTo(-140,-255,150,-265,295,-110);g.stroke();
+  g.lineCap='round';for(let i=0;i<650;i++){const q=r(),bx=-310+q*620,by=-225-48*Math.sin(q*3.14)-q*22+(r()-.5)*50*(1-.5*q);g.strokeStyle=hc;g.globalAlpha=.55+r()*.45;g.lineWidth=3.5;g.beginPath();g.moveTo(bx,by);g.lineTo(bx+26,by-10+(q-.5)*14);g.stroke()}
+  g.restore()});
+ g.globalAlpha=1;g.lineCap='round';
+ const st=(p.i||0)%4;
+ for(let i=0;i<900;i++){const bx=r()*820-10,by=r()*60;g.strokeStyle=hc;g.globalAlpha=.6+r()*.4;g.lineWidth=2+r()*3;g.beginPath();g.moveTo(bx,by);
+  if(st==1)g.arc(bx,by,6+r()*10,0,6);else if(st==2){g.lineTo(bx+(r()-.5)*30,by+18+r()*28)}else g.quadraticCurveTo(bx+30,by+25,bx+70+r()*30,by+30+r()*25);g.stroke()}
+ g.globalAlpha=1;
+ if((p.i||0)%3==0){for(let i=0;i<45;i++){const fx=i*19,fy=14+r()*10;const q=g.createRadialGradient(fx,fy,2,fx,fy,22);q.addColorStop(0,'#fff');q.addColorStop(1,'#d8dbe6');g.fillStyle=q;g.beginPath();g.arc(fx,fy,22,0,7);g.fill()}g.fillStyle='#e0202a';g.fillRect(0,0,800,6)}
+ return f}
+/* ----- akis ----- */
+const bz=(a,b,c2,d,u)=>{const v=1-u;return v*v*v*a+3*v*v*u*b+3*v*u*u*c2+u*u*u*d};
+function eyeDraw(ex,ey,sc,tp,s,main,ih){
+ x.save();x.translate(ex,ey);x.scale(sc,sc);
+ const lid=main&&s.lid!=null?s.lid:(t%240<14?Math.sin((t%240)/14*Math.PI):0),k=lid*.6,U1=-185+320*k,U2=-195+320*k;
+ const path=()=>{x.beginPath();x.moveTo(-290,10);x.bezierCurveTo(-150,U1,140,U2,290,-10);x.bezierCurveTo(140,125,-130,135,-290,10)};
+ path();x.save();x.clip();
+ const scl=main&&s.scl||(main&&tp=='black'?'#0b0b10':main&&tp=='blood'?'#ffd0d0':'#fff');
+ x.fillStyle=scl;x.fillRect(-300,-260,600,420);
+ let g=x.createRadialGradient(0,0,140,0,0,330);g.addColorStop(0,'rgba(210,30,40,0)');g.addColorStop(1,'rgba(210,30,40,.6)');x.fillStyle=g;x.fillRect(-300,-260,600,420);
+ if(main&&tp=='blood'){x.fillStyle='rgba(220,20,40,.22)';x.fillRect(-300,-260,600,420)}
+ if(scl=='#fff'||scl=='#ffd0d0'){x.strokeStyle='rgba(215,30,45,.7)';x.lineWidth=2.4;VE.forEach(v=>{x.beginPath();v.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()})}
+ const lx=Math.sin(t*.02)*8,cy=-6,an=main&&tp=='aniri',pr=main&&s.pr!=null?s.pr:(an?100:42);
+ const hh=main&&tp=='disco'?(t*3)%360:main&&s.hue!=null?s.hue:main&&tp=='hetero'?205:ih;
+ g=x.createRadialGradient(lx,cy,10,lx,cy,118);g.addColorStop(0,`hsl(${hh},75%,78%)`);g.addColorStop(.45,`hsl(${hh},85%,48%)`);g.addColorStop(.9,`hsl(${hh},90%,20%)`);g.addColorStop(1,'#021');x.fillStyle=g;x.beginPath();x.arc(lx,cy,118,0,7);x.fill();
+ for(let i=0;i<80;i++){const a=i*.0785+Math.sin(i*5)*.02;x.strokeStyle=i%2?'rgba(255,255,255,.25)':'rgba(0,20,40,.35)';x.lineWidth=2;x.beginPath();x.moveTo(lx+Math.cos(a)*(pr+3),cy+Math.sin(a)*(pr+3));x.lineTo(lx+Math.cos(a)*112,cy+Math.sin(a)*112);x.stroke()}
+ x.strokeStyle='rgba(5,20,40,.8)';x.lineWidth=13;x.beginPath();x.arc(lx,cy,116,0,7);x.stroke();
+ x.fillStyle='#000';
+ if(main&&tp=='poly'){(s.pup||[]).forEach(q=>{if(!q.dead){x.beginPath();x.arc(lx+q.x,cy+q.y,q.r,0,7);x.fill()}})}
+ else if(main&&tp=='key'&&!s.fixed){x.beginPath();x.arc(lx,-30,34,0,7);x.fill();x.beginPath();x.moveTo(lx-13,-8);x.lineTo(lx+13,-8);x.lineTo(lx+26,66);x.lineTo(lx-26,66);x.fill()}
+ else{g=x.createRadialGradient(lx,cy,5,lx,cy,pr);g.addColorStop(0,'#000');g.addColorStop(.85,'#000');g.addColorStop(1,'#123');x.fillStyle=g;x.beginPath();x.arc(lx,cy,pr,0,7);x.fill()}
+ if(main&&tp=='lens')for(let i=0;i<(s.lv||0);i++){const a=i*2.4,cx2=Math.cos(a)*62+Math.sin(t*.03+i)*5,cy2=Math.sin(a)*30;x.fillStyle=LC[i%7];x.globalAlpha=.2;x.beginPath();x.arc(cx2,cy2,140,0,7);x.fill();x.globalAlpha=.95;x.strokeStyle=LC[i%7];x.lineWidth=9;x.beginPath();x.arc(cx2,cy2,136,0,7);x.stroke();x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(cx2,cy2,128,0,7);x.stroke();x.lineWidth=4;x.beginPath();x.arc(cx2,cy2,112,.3,2);x.stroke();x.globalAlpha=1}
+ if(main&&tp=='disco'){for(let i=0;i<20;i++){const q=SP[i],cxp=q.x*.62,cyp=q.y*.5-6,z=9+(i%4)*4,hu=(i*47+t*2)%360;x.save();x.translate(cxp,cyp);x.rotate(q.a);x.beginPath();x.moveTo(0,-z*1.5);x.lineTo(z,0);x.lineTo(0,z*1.5);x.lineTo(-z,0);x.closePath();x.fillStyle=`hsla(${hu},90%,75%,.85)`;x.fill();x.strokeStyle='#fff';x.lineWidth=2.5;x.stroke();x.beginPath();x.moveTo(0,-z*1.5);x.lineTo(0,z*1.5);x.moveTo(-z,0);x.lineTo(z,0);x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1.5;x.stroke();x.restore()}}
+ if(main&&tp=='disco'||(main&&s.spark>0)){if(s.spark>0)s.spark--;SP.forEach((q,i)=>{const al=.5+.5*Math.sin(t*.15+q.a*3);x.fillStyle=`rgba(255,255,255,${al})`;x.save();x.translate(q.x,q.y);x.rotate(q.a+t*.03);x.fillRect(-10,-2,20,4);x.fillRect(-2,-10,4,20);x.restore()})}
+ x.save();x.translate(lx-45,-64);x.rotate(-.25);g=x.createLinearGradient(0,0,0,48);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(200,230,255,.45)');x.fillStyle=g;x.beginPath();x.roundRect(-34,-24,68,48,10);x.fill();x.fillStyle='rgba(90,120,170,.35)';x.fillRect(-2,-24,4,48);x.fillRect(-34,-2,68,4);x.restore();
+ x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.arc(lx+42,32,11,0,7);x.fill();
+ if(main&&tp=='hair'){g=x.createRadialGradient(88,66,2,92,72,40);g.addColorStop(0,'#f6c9a8');g.addColorStop(1,'#c9876a');x.fillStyle=g;x.beginPath();x.ellipse(92,74,38,28,.3,0,7);x.fill();x.strokeStyle='#7a3a22';x.lineWidth=3;x.stroke()}
+ if(main&&s.gl)s.gl.forEach(q=>{x.fillStyle=q.c;x.save();x.translate(q.x,q.y);x.rotate(t*.06+q.x);x.fillRect(-q.s,-1.5,q.s*2,3);x.fillRect(-1.5,-q.s,3,q.s*2);x.restore()});
+ const yT=-142+240*k;g=x.createLinearGradient(0,yT-20,0,yT+100);g.addColorStop(0,'rgba(70,10,10,.75)');g.addColorStop(1,'rgba(70,10,10,0)');x.fillStyle=g;x.fillRect(-300,yT-20,600,120);
+ x.restore();
+ path();x.lineWidth=10;x.strokeStyle='#2a0808';x.stroke();
+ x.beginPath();x.moveTo(-290,10);x.bezierCurveTo(-130,135,140,125,290,-10);x.lineWidth=13;x.strokeStyle='#ff7f9c';x.stroke();x.lineWidth=4;x.strokeStyle='rgba(255,255,255,.6)';x.stroke();
+ g=x.createRadialGradient(-262,8,3,-262,12,32);g.addColorStop(0,'#ffb0b8');g.addColorStop(1,'#d0506a');x.fillStyle=g;x.beginPath();x.ellipse(-262,12,28,22,0,0,7);x.fill();x.strokeStyle='#2a0808';x.lineWidth=4;x.stroke();
+ x.lineCap='round';x.strokeStyle='#120808';
+ for(let i=0;i<32;i++){const u=.03+i*.03,px=bz(-290,-150,140,290,u),py=bz(10,U1,U2,-10,u),a=-1.57+(u-.5)*1.2,L=58+((i*37)%7)*6+40*Math.sin(u*3.14);x.lineWidth=6.5-Math.abs(u-.5)*3;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a)*L*.5+(u-.5)*30,py+Math.sin(a)*L*.7,px+Math.cos(a)*L+(u-.5)*50,py+Math.sin(a)*L)}
+ ;x.stroke();
+ for(let i=0;i<32;i++){const u=.03+i*.03,px=bz(-290,-150,140,290,u),py=bz(10,U1,U2,-10,u),a=-1.57+(u-.5)*1.2,L=58+((i*37)%7)*6+40*Math.sin(u*3.14);x.lineWidth=6.5-Math.abs(u-.5)*3;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a)*L*.5+(u-.5)*30,py+Math.sin(a)*L*.7,px+Math.cos(a)*L+(u-.5)*50,py+Math.sin(a)*L);x.stroke()}
+ for(let i=0;i<12;i++){const u=.15+i*.065,px=bz(-290,-130,140,290,u),py=bz(10,135,125,-10,u);x.lineWidth=3;x.beginPath();x.moveTo(px,py);x.lineTo(px+(u-.5)*14,py+18);x.stroke()}
+ if(main&&tp=='blood'&&s.tears!==0){const gu=s.gush||0;for(let i=0;i<3;i++){const x0=-170+i*140;x.lineWidth=18+gu*9;let gg=x.createLinearGradient(0,80,0,700);gg.addColorStop(0,'#e01030');gg.addColorStop(1,'#7a0014');x.strokeStyle=gg;x.beginPath();for(let y=75;y<700;y+=12)x.lineTo(x0+Math.sin(y*.02+t*.05+i)*8,y);x.stroke();x.lineWidth=4;x.strokeStyle='rgba(255,200,200,.7)';x.beginPath();for(let y=75;y<700;y+=12)x.lineTo(x0-5+Math.sin(y*.02+t*.05+i)*8,y);x.stroke();const dy=(t*5+i*90)%500;x.fillStyle='#c00018';x.beginPath();x.arc(x0+Math.sin((75+dy)*.02+t*.05+i)*8,75+dy,12+gu*3,0,7);x.fill()}}
+ if(main&&tp=='hair'){const hl=s.hl!=null?s.hl:1;if(hl>.02)[[0,1,7],[-16,.8,5],[18,.9,5],[-4,.65,4]].forEach((o,j)=>{x.beginPath();for(let i=0;i<=16;i++){const u=i/16,px=92+o[0]+u*130*hl*o[1]+Math.sin(u*6+t*.3+j)*(s.wb||0)*u*30,py=74+u*170*hl*o[1]-Math.cos(u*5+t*.3+j)*(s.wb||0)*u*14;i?x.lineTo(px,py):x.moveTo(px,py)}x.lineWidth=o[2];x.strokeStyle='#111';x.stroke()})}
+ if(main&&tp=='hook'&&s.hook){const h=s.hook;x.save();x.translate(h.x,h.y);x.scale(1.5,1.5);x.translate(-h.x,-h.y);x.strokeStyle='rgba(235,235,235,.95)';x.lineWidth=3;x.beginPath();x.moveTo(h.x,h.y-30);x.lineTo(h.x+380,h.y-1000);x.stroke();
+  x.lineCap='round';x.strokeStyle='#222';x.lineWidth=13;x.beginPath();x.moveTo(h.x,h.y-34);x.lineTo(h.x,h.y+22);x.arc(h.x-22,h.y+22,22,0,Math.PI);x.lineTo(h.x-44,h.y+4);x.stroke();
+  const gg=x.createLinearGradient(h.x-40,0,h.x+10,0);gg.addColorStop(0,'#fff');gg.addColorStop(.5,'#aab4c0');gg.addColorStop(1,'#eef');x.strokeStyle=gg;x.lineWidth=7;x.stroke();x.fillStyle='#ff4fa3';x.beginPath();x.arc(h.x,h.y-36,8,0,7);x.fill();x.restore()}
+ x.restore()
+}
+/* ----- giminė: nauji personažai (be etninių bruožų – juokas iš elgesio, drabužių ir veido išraiškų) ----- */
+const E2=(a,b,rx,ry,f,st,lw,rot)=>{x.beginPath();x.ellipse(a,b,rx,ry,rot||0,0,7);if(f){x.fillStyle=f;x.fill()}if(st){x.lineWidth=lw||5;x.strokeStyle=st;x.stroke()}};
+function relEye(ex,ey,rx,ry,iris,gx,gy,lid,skin,wet){
+ x.save();x.beginPath();x.ellipse(ex,ey,rx,ry,0,0,7);x.clip();
+ x.fillStyle='#fff';x.fillRect(ex-rx,ey-ry,rx*2,ry*2);
+ const ix=ex+gx,iy=ey+gy;let g=x.createRadialGradient(ix,iy,3,ix,iy,ry*.85);g.addColorStop(0,iris[0]);g.addColorStop(1,iris[1]);
+ x.fillStyle=g;x.beginPath();x.arc(ix,iy,ry*.8,0,7);x.fill();
+ x.fillStyle='#000';x.beginPath();x.arc(ix,iy,ry*.4,0,7);x.fill();
+ x.fillStyle='#fff';x.beginPath();x.arc(ix-ry*.27,iy-ry*.3,ry*.24,0,7);x.fill();x.beginPath();x.arc(ix+ry*.26,iy+ry*.26,ry*.11,0,7);x.fill();
+ if(wet){x.fillStyle='rgba(120,190,255,.6)';x.fillRect(ex-rx,ey+ry*.45,rx*2,ry)}
+ if(lid>0){x.fillStyle=skin;x.fillRect(ex-rx-2,ey-ry-2,rx*2+4,ry*2*lid+2);x.strokeStyle='#2a1208';x.lineWidth=4;x.beginPath();x.moveTo(ex-rx,ey-ry+ry*2*lid);x.lineTo(ex+rx,ey-ry+ry*2*lid);x.stroke()}
+ x.restore();E2(ex,ey,rx,ry,null,'#2a1208',4)}
+function relFace(cx,cy,s,who,mood){
+ const A=who=='aunt',ol='#2a1208',sk=A?['#ffeadb','#f7d0b0','#e0a984']:['#ffe1c6','#f2c099','#d89b72'],ph=A?0:70,tt=(t+ph)%230;
+ const lid=Math.max(tt<8?Math.sin(tt/8*Math.PI):0,mood=='smug'?.42:0),sad=mood=='sad';
+ const gx=mood=='smug'?15:Math.sin(t*.04)*4,gy=sad?-9:mood=='smug'?3:-4;
+ x.save();x.translate(cx,cy+Math.sin(t*.1+(A?0:2))*4);x.scale(s,s);x.lineJoin='round';x.lineCap='round';
+ let g;
+ const body=(c1,c2)=>{g=x.createLinearGradient(0,170,0,430);g.addColorStop(0,c1);g.addColorStop(1,c2);x.beginPath();x.moveTo(-262,440);x.bezierCurveTo(-282,240,-180,170,0,178);x.bezierCurveTo(180,170,282,240,262,440);x.closePath();x.fillStyle=g;x.fill();x.lineWidth=6;x.strokeStyle=ol;x.stroke()};
+ if(A){/* teta: pūkuotas mėtinis švarkas su petų paminkštinimais, blizgantis šalikas, didžiulė sagė */
+  body('#92e3c6','#4aa88c');E2(-226,228,54,34,'#7fd3b5',ol,5,-.35);E2(226,228,54,34,'#7fd3b5',ol,5,.35);
+  x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=3;for(let i=0;i<70;i++){const px=-235+(i*67)%470,py=232+(i*41)%190;x.beginPath();x.moveTo(px,py);x.lineTo(px+7,py-6);x.stroke()}
+  x.fillStyle=sk[2];x.fillRect(-42,130,84,70);
+  x.beginPath();x.moveTo(-128,194);x.quadraticCurveTo(0,272,128,194);x.strokeStyle=ol;x.lineWidth=46;x.stroke();x.strokeStyle='#ff3fa4';x.lineWidth=38;x.stroke();x.setLineDash([4,9]);x.strokeStyle='#ffe14d';x.lineWidth=36;x.stroke();x.setLineDash([]);
+  x.beginPath();x.moveTo(72,236);x.quadraticCurveTo(110,290,96,350);x.strokeStyle=ol;x.lineWidth=36;x.stroke();x.strokeStyle='#ff3fa4';x.lineWidth=28;x.stroke();x.setLineDash([4,9]);x.strokeStyle='#ffe14d';x.lineWidth=26;x.stroke();x.setLineDash([]);
+  x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?15:36;x.lineTo(-135+Math.cos(a)*r,310+Math.sin(a)*r)}x.closePath();x.fillStyle='#ffd23b';x.fill();x.lineWidth=4;x.strokeStyle=ol;x.stroke();E2(-135,310,10,10,'#e0202a',ol,3)
+ }else{/* dėdė: garstyčių spalvos 90-ųjų striukė, raudonas megztinis, kalėdinis kaklaraištis */
+  body('#e8b32a','#b9831a');x.save();x.beginPath();x.moveTo(-262,440);x.bezierCurveTo(-282,240,-180,170,0,178);x.bezierCurveTo(180,170,282,240,262,440);x.closePath();x.clip();
+  x.fillStyle='#2ec4b6';x.fillRect(-300,338,600,16);x.fillStyle='#ff4fa3';x.fillRect(-300,358,600,10);for(let i=-9;i<9;i++){x.fillStyle=i%2?'#7b3fe4':'#fff';x.beginPath();x.moveTo(i*34,304);x.lineTo(i*34+17,336);x.lineTo(i*34-17,336);x.fill()}x.restore();
+  x.fillStyle=sk[2];x.fillRect(-42,130,84,70);
+  x.beginPath();x.moveTo(-78,184);x.lineTo(78,184);x.lineTo(0,360);x.closePath();x.fillStyle='#b3192e';x.fill();x.lineWidth=5;x.strokeStyle=ol;x.stroke();
+  x.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<14;i++){x.beginPath();x.arc(-40+(i*29)%80,205+i*10,3.5,0,7);x.fill()}
+  x.beginPath();x.moveTo(-20,200);x.lineTo(20,200);x.lineTo(40,330);x.lineTo(0,372);x.lineTo(-40,330);x.closePath();x.fillStyle='#1b8a3a';x.fill();x.stroke();x.strokeStyle='#ffd23b';x.lineWidth=7;for(let i=0;i<5;i++){x.beginPath();x.moveTo(-26+i*3,232+i*26);x.lineTo(26-i*3,232+i*26+10);x.stroke()}
+  [-1,1].forEach(d=>{x.beginPath();x.moveTo(d*110,176);x.lineTo(d*48,146);x.lineTo(d*24,236);x.lineTo(d*92,270);x.closePath();x.fillStyle='#d9a21b';x.fill();x.lineWidth=5;x.strokeStyle=ol;x.stroke()})
+ }
+ const hw=A?172:190,hh=A?198:186;
+ E2(-hw-4,22,26,44,sk[1],ol,5);E2(hw+4,22,26,44,sk[1],ol,5);
+ g=x.createRadialGradient(-35,-40,20,0,10,240);g.addColorStop(0,sk[0]);g.addColorStop(.62,sk[1]);g.addColorStop(1,sk[2]);E2(0,10,hw,hh,g,ol,6);
+ if(A){/* šviežiai dažyta vario spalvos „chemija“ */
+  const hc='#c2401c';x.lineWidth=5;x.strokeStyle=ol;for(let i=0;i<24;i++){const a=Math.PI*(.78+i/23*1.44),px=Math.cos(a)*(hw+14),py=14+Math.sin(a)*(hh+8);E2(px,py,42+(i%3)*5,42+(i%3)*5,hc,ol,5)}
+  for(let i=0;i<14;i++)E2(-135+i*20,-150+(i*23)%34,30,30,hc,null);
+  x.strokeStyle='rgba(255,220,180,.45)';x.lineWidth=5;for(let i=0;i<9;i++){x.beginPath();x.arc(-120+i*30,-150+(i*17)%26,18,3.6,5.6);x.stroke()}
+  /* pigi kalėdinė kepurė, nusvirusi į šoną */
+  x.beginPath();x.moveTo(-178,-118);x.bezierCurveTo(-192,-232,-70,-276,30,-256);x.bezierCurveTo(120,-240,196,-212,226,-168);x.lineTo(176,-108);x.closePath();x.fillStyle='#d8102a';x.fill();x.lineWidth=6;x.strokeStyle=ol;x.stroke();
+  x.strokeStyle='#ffe14d';x.lineWidth=7;x.setLineDash([3,9]);x.beginPath();x.moveTo(-120,-190);x.quadraticCurveTo(20,-210,150,-170);x.stroke();x.setLineDash([]);
+  E2(0,-116,202,32,'#fff',ol,5,-.04);E2(228,-166,32,32,'#fff',ol,5);for(let i=0;i<5;i++)E2(-140+i*70,-114,6,3,'#dde',null)
+ }else{/* retas, kruopščiai „užkaltas“ plaukų kauburėlis ir elnio ragai */
+  [-1,1].forEach(d=>E2(d*168,-62,18,36,'#9a8a6a',ol,5,d*.2));
+  x.strokeStyle='#9a8a6a';x.lineWidth=3.5;for(let i=0;i<9;i++){x.beginPath();x.moveTo(-148,-70-i*5);x.quadraticCurveTo(0,-235-i*4,142,-100+i*3);x.stroke()}
+  x.fillStyle='rgba(255,255,255,.4)';x.beginPath();x.ellipse(40,-140,40,16,-.2,0,7);x.fill();
+  x.strokeStyle='#8a5a2b';x.lineWidth=14;[-1,1].forEach(d=>{x.beginPath();x.moveTo(d*62,-170);x.lineTo(d*100,-262);x.moveTo(d*82,-212);x.lineTo(d*38,-248);x.moveTo(d*98,-248);x.lineTo(d*148,-270);x.stroke();E2(d*102,-268,15,15,'#ffd23b',ol,3)});
+  x.beginPath();x.moveTo(-135,-112);x.quadraticCurveTo(0,-222,135,-112);x.lineWidth=12;x.strokeStyle='#222';x.stroke()
+ }
+ if(A){const sw=Math.sin(t*.09)*7;[[-1,'#e0202a'],[1,'#1ec86a']].forEach(([d,c])=>{x.strokeStyle='#c98a00';x.lineWidth=4;x.beginPath();x.moveTo(d*(hw+4),60);x.lineTo(d*(hw+4)+sw*d,112);x.stroke();E2(d*(hw+4)+sw*d,134,24,24,c,ol,4);E2(d*(hw+4)+sw*d-7,126,6,6,'#fff')})}
+ /* antakiai: maldaujantys, nuliūdę arba pasipūtę */
+ x.lineWidth=A?8:13;x.strokeStyle=A?'#7a2410':'#7a6a4a';const bo=A?-70:-58;
+ const brow=(d,ox,oy,ix,iy)=>{x.beginPath();x.moveTo(d*ox,oy);x.quadraticCurveTo(d*(ox+ix)/2,Math.min(oy,iy)-14,d*ix,iy);x.stroke()};
+ if(mood=='sad'){brow(-1,112,bo+22,30,bo-48);brow(1,112,bo+22,30,bo-48)}else if(mood=='smug'){brow(-1,112,bo-12,30,bo-22);brow(1,112,bo+14,30,bo+4)}else{brow(-1,112,bo+8,30,bo-38);brow(1,112,bo+8,30,bo-38)}
+ /* skruostai, nosis */
+ E2(-108,64,38,24,'rgba(255,80,110,.35)');E2(108,64,38,24,'rgba(255,80,110,.35)');
+ const iris=A?['#a8d8ff','#2f7fc0']:['#b8e0c0','#4a8a60'],ey=A?-10:0,ex=A?68:62,rx=A?46:38,ry=A?41:34;
+ relEye(-ex,ey,rx,ry,iris,gx,gy,lid,sk[0],sad);relEye(ex,ey,rx,ry,iris,gx,gy,lid,sk[0],sad);
+ if(A){x.strokeStyle=ol;x.lineWidth=5;[-1,1].forEach(d=>{for(let i=0;i<3;i++){x.beginPath();x.moveTo(d*(ex+rx-8-i*2),ey-ry+12+i*6);x.lineTo(d*(ex+rx+8+i*3),ey-ry+4+i*7);x.stroke()}});
+  /* didžiuliai blizgūs akiniai */
+  [-1,1].forEach(d=>{E2(d*ex,ey,rx+14,ry+16,'rgba(200,235,255,.22)','#e8b923',9);x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=4;x.beginPath();x.arc(d*ex,ey,rx+2,3.7,4.4);x.stroke();for(let i=0;i<7;i++)E2(d*ex+Math.cos(i*.9)*(rx+14),ey+Math.sin(i*.9)*(ry+16),3.5,3.5,i%2?'#ff4fa3':'#fff',null)});
+  x.strokeStyle='#e8b923';x.lineWidth=7;x.beginPath();x.moveTo(-ex+rx+12,ey-4);x.quadraticCurveTo(0,ey-18,ex-rx-12,ey-4);x.stroke();x.beginPath();x.moveTo(-ex-rx-14,ey);x.lineTo(-hw+8,ey-6);x.moveTo(ex+rx+14,ey);x.lineTo(hw-8,ey-6);x.stroke()}
+ if(sad){[-1,1].forEach(d=>{const q=(t*2.2+(d>0?40:0))%70;E2(d*(ex+8),ey+ry+10+q,9,13,'rgba(110,190,255,.85)','#2a6aa8',2)})}
+ if(A){x.beginPath();x.moveTo(-5,18);x.quadraticCurveTo(-24,52,-14,60);x.quadraticCurveTo(0,70,14,60);x.quadraticCurveTo(24,52,5,18);x.fillStyle=sk[1];x.fill();x.lineWidth=5;x.strokeStyle='rgba(120,50,30,.75)';x.stroke();E2(-8,60,3.5,2.5,'#5a1a14');E2(8,60,3.5,2.5,'#5a1a14')}
+ else{/* pigus „Rudolfo nosies“ spaustukas */
+  x.strokeStyle='#222';x.lineWidth=2.5;x.beginPath();x.moveTo(-30,56);x.lineTo(-hw+6,30);x.moveTo(30,56);x.lineTo(hw-6,30);x.stroke();
+  g=x.createRadialGradient(-9,40,3,0,52,32);g.addColorStop(0,'#ff8a8a');g.addColorStop(.35,'#e51c2a');g.addColorStop(1,'#8a0a16');E2(0,52,29,29,g,ol,5);E2(-9,42,8,5,'rgba(255,255,255,.85)')}
+ /* burna */
+ const w=A?80:72,lip=A?'#e0304e':ol,mp=()=>{x.beginPath();x.moveTo(-w,98);x.quadraticCurveTo(0,205+Math.sin(t*.25)*5,w,98);x.quadraticCurveTo(0,122,-w,98);x.closePath()};
+ if(sad){x.strokeStyle=lip;x.lineWidth=11;x.beginPath();x.moveTo(-58,138);x.quadraticCurveTo(0,86+Math.sin(t*.6)*3,58,138);x.stroke();E2(0,176,26,10,sk[1],'rgba(120,50,30,.4)',3)}
+ else if(mood=='smug'){x.strokeStyle=lip;x.lineWidth=10;x.beginPath();x.moveTo(-72,112);x.quadraticCurveTo(0,152,78,92);x.stroke();x.lineWidth=5;x.strokeStyle='rgba(120,50,30,.6)';x.beginPath();x.arc(88,100,12,-1.2,1.2);x.stroke();}
+ else{mp();x.fillStyle='#6b0f1c';x.fill();x.save();mp();x.clip();x.fillStyle='#fff';x.fillRect(-w,94,w*2,30);x.strokeStyle='#bbb';x.lineWidth=2;for(let i=-4;i<=4;i++){x.beginPath();x.moveTo(i*w/4.2,94);x.lineTo(i*w/4.2,124);x.stroke()}E2(0,170,42,28,'#ff6f8a');x.restore();mp();x.lineWidth=A?9:7;x.strokeStyle=lip;x.stroke();x.lineWidth=5;x.strokeStyle='rgba(120,50,30,.6)';[-1,1].forEach(d=>{x.beginPath();x.arc(d*(w+14),100,12,d>0?1.9:-1.6-1.5,d>0?4.4:.2);x.stroke()})}
+ x.restore()}
+function bag(px,py){
+ x.save();x.translate(px,py+Math.sin(t*.1)*2);x.rotate(-.05);
+ x.save();x.translate(-62,-78);x.rotate(-.22);x.fillStyle='#fff';x.fillRect(-48,-48,96,88);x.lineWidth=4;x.strokeStyle='#000';x.strokeRect(-48,-48,96,88);x.fillStyle='#e00';x.font='bold 17px '+FN;x.fillText('SĄRAŠAS',-42,-26);x.strokeStyle='#335';x.lineWidth=2.5;for(let i=0;i<4;i++){x.beginPath();x.moveTo(-40,-12+i*14);x.lineTo(-40+30+(i*13)%34,-12+i*14);x.stroke()}x.restore();
+ [[56,-66],[88,-52]].forEach(q=>{E2(q[0],q[1],21,21,'#ff9f1c','#000',4);E2(q[0]-6,q[1]-7,6,4,'rgba(255,255,255,.7)');E2(q[0]+2,q[1]-21,9,5,'#2fbf4a','#000',3,.4)});
+ x.lineWidth=14;x.strokeStyle='#000';x.beginPath();x.arc(0,-34,62,Math.PI*1.04,Math.PI*1.96);x.stroke();x.lineWidth=8;x.strokeStyle='#ffd23b';x.stroke();
+ const g=x.createLinearGradient(0,-40,0,90);g.addColorStop(0,'#c64fe6');g.addColorStop(1,'#6a1e86');x.beginPath();x.roundRect(-118,-40,236,134,28);x.fillStyle=g;x.fill();x.lineWidth=5;x.strokeStyle='#000';x.stroke();
+ x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=3;for(let i=-4;i<5;i++){x.beginPath();x.moveTo(i*26-30,-34);x.lineTo(i*26+30,90);x.moveTo(i*26+30,-34);x.lineTo(i*26-30,90);x.stroke()}
+ E2(0,-26,16,16,'#ffd23b','#000',4);for(let i=0;i<6;i++){E2(-100+i*40,70,5,5,'#ffd23b','#000',2)}
+ x.restore()}
+function drawRel(p){
+ let g=x.createLinearGradient(0,0,0,500);g.addColorStop(0,'#c9f0dc');g.addColorStop(1,'#7cc3a4');x.fillStyle=g;x.fillRect(0,0,800,500);
+ x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=3;for(let i=0;i<800;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,500);x.stroke()}for(let j=0;j<500;j+=50){x.beginPath();x.moveTo(0,j);x.lineTo(800,j);x.stroke()}
+ x.fillStyle='#a06a3a';x.fillRect(20,60,150,360);x.strokeStyle='#000';x.lineWidth=5;x.strokeRect(20,60,150,360);g=x.createLinearGradient(40,90,150,200);g.addColorStop(0,'#bff');g.addColorStop(1,'#6bd');x.fillStyle=g;x.fillRect(45,90,100,110);x.strokeRect(45,90,100,110);x.fillStyle='#ffd23b';x.beginPath();x.arc(150,260,9,0,7);x.fill();x.stroke();
+ x.fillStyle='#fff';x.fillRect(45,215,100,34);x.strokeRect(45,215,100,34);x.fillStyle='#000';x.font='bold 18px '+FN;x.fillText(ZT.lentele,52,239);
+ x.strokeStyle='#1f7a2a';x.lineWidth=5;x.beginPath();for(let i=0;i<=800;i+=10)x.lineTo(i,22+Math.sin(i*.03)*10);x.stroke();const ph=Math.floor(t/12);for(let i=0;i<26;i++){x.fillStyle=(i+ph)%2?`hsl(${i*47},100%,55%)`:'#555';x.beginPath();x.arc(i*32+8,26+Math.sin(i*.9)*10,8,0,7);x.fill()}
+ const md=S.mood||'smile';
+ if(p.dvi)relFace(172,305,.58,'man',md);
+ relFace(500,262,.9,'aunt',md);
+ bag(p.dvi?385:350,440);
+ x.save();x.translate(690,420);x.rotate(-.25+Math.sin(t*.1)*.05);g=x.createLinearGradient(0,-50,0,50);g.addColorStop(0,'#fff');g.addColorStop(1,'#cfd8e0');x.fillStyle=g;x.fillRect(-70,-48,140,96);x.lineWidth=5;x.strokeStyle='#000';x.strokeRect(-70,-48,140,96);x.fillStyle='#e91e63';x.fillRect(-70,-10,140,30);x.fillStyle='#fff';x.font='bold 26px '+FN;x.fillText('NIMESIL',-58,14);x.fillStyle='#000';x.font='bold 13px '+FN;x.fillText('2 dienom (!)',-50,-24);x.restore()}
+/* ----- efektai ----- */
+function star(px,py,r,w,a){x.save();x.translate(px,py);x.rotate(a);x.beginPath();for(let i=0;i<28;i++){const q=i*Math.PI/14,rr=i%2?r*.65:r;x.lineTo(Math.cos(q)*rr,Math.sin(q)*rr)}x.closePath();x.fillStyle='#ff0';x.fill();x.lineWidth=6;x.strokeStyle='#e00';x.stroke();x.fillStyle='#e00';x.strokeStyle='#fff';x.font='bold '+Math.round(r*.4)+'px '+FN;x.textAlign='center';x.lineWidth=5;x.strokeText(w,0,r*.14);x.fillText(w,0,r*.14);x.restore();x.textAlign='left'}
+function fish(fx,fy){x.save();x.translate(fx,fy);x.scale(1.7,1.7);let g=x.createLinearGradient(0,-40,0,40);g.addColorStop(0,'#ffb347');g.addColorStop(.5,'#ff6a1a');g.addColorStop(1,'#ffe0a0');x.fillStyle=g;x.strokeStyle='#000';x.lineWidth=4;x.beginPath();x.ellipse(0,0,100,45,0,0,7);x.fill();x.stroke();x.beginPath();x.moveTo(-90,0);x.lineTo(-150,-40);x.lineTo(-150,40);x.closePath();x.fill();x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(60,-10,13,0,7);x.fill();x.stroke();x.fillStyle='#000';x.beginPath();x.arc(64,-10,6,0,7);x.fill();x.beginPath();x.arc(96,12,18,.3,2.6);x.stroke();x.strokeStyle='rgba(120,40,0,.5)';for(let i=0;i<5;i++){x.beginPath();x.arc(-20+i*22,0,30,-1,1);x.stroke()}x.restore()}
+function lock(px,py,o){x.save();x.translate(px,py);x.strokeStyle='#999';x.lineWidth=16;x.beginPath();x.arc(0,-30-o*30,40,Math.PI,0);x.lineTo(40,-30);x.stroke();let g=x.createLinearGradient(-60,0,60,0);g.addColorStop(0,'#c98a00');g.addColorStop(.5,'#ffe066');g.addColorStop(1,'#c98a00');x.fillStyle=g;x.strokeStyle='#000';x.lineWidth=5;x.beginPath();x.roundRect(-65,-30,130,100,14);x.fill();x.stroke();x.fillStyle='#000';x.beginPath();x.arc(0,10,13,0,7);x.fill();x.fillRect(-5,10,10,32);x.restore()}
+function mirror(px,py){x.save();x.translate(px,py);x.beginPath();x.arc(0,0,48,0,7);x.clip();x.fillStyle='#bbb';x.fillRect(-50,-50,100,100);for(let i=-5;i<5;i++)for(let j=-5;j<5;j++){x.fillStyle=`hsl(${(i*30+j*50+t*8)%360},70%,${50+((i+j+t>>2)%2)*25}%)`;x.fillRect(i*10,j*10,9,9)}x.restore();x.strokeStyle='#000';x.lineWidth=4;x.beginPath();x.arc(px,py,48,0,7);x.stroke()}
+function frame(){
+ t++;
+ if(S.in){S.py+=S.pv;S.pv+=1.8;if(S.py>=0){S.py=0;S.pv*=-.55;beep(100,.1,'sine',.1);if(Math.abs(S.pv)<3){S.pv=0;S.in=false;arrive()}}}
+ if(S.out){S.px+=34;S.rot+=.12;if(S.px>1000){S.out=false;next()}}
+ if(S.flash>0)S.flash--;idleTick();mgTick();
+ x.save();if(S.shake>0){S.shake--;x.translate((Math.random()-.5)*16,(Math.random()-.5)*16)}
+ x.fillStyle='#f3b58f';x.fillRect(0,0,800,500);
+ x.save();x.translate(400+S.px,250+S.py);x.rotate(S.rot);x.translate(-400,-250);
+ if(S.cur&&S.cur.gimine&&!S.end)drawRel(S.cur);
+ else if(S.face&&S.cur){x.drawImage(S.face,0,0);const E=S.eyes,p=S.cur;E.forEach((e,i)=>{const m=i==E.length-1;eyeDraw(e.x,e.y,e.s,m?p.akys:'hetero',S.st,m,m?(S.cur.i!=null?IH[S.cur.i%6]:190):25)})}
+ x.restore();
+ if(S.disco>0){S.disco--;x.globalAlpha=.28;for(let i=0;i<8;i++){x.fillStyle=`hsl(${i*45+t*5},100%,60%)`;x.beginPath();x.moveTo(400,60);const a=i*.785+t*.03;x.lineTo(400+Math.cos(a)*900,60+Math.sin(a)*900);x.lineTo(400+Math.cos(a+.3)*900,60+Math.sin(a+.3)*900);x.fill()}x.globalAlpha=1;mirror(400,60)}
+ if(S.lock!=null){lock(660,370,S.lock);if(S.lock<1)S.lock+=.03}
+ if(S.flash>0){const m=S.eyes&&S.eyes.length?S.eyes[S.eyes.length-1]:{x:330,y:290};x.globalAlpha=S.flash/50;x.fillStyle='#ffa';x.beginPath();x.moveTo(40,0);x.lineTo(m.x-110,m.y);x.lineTo(m.x+110,m.y);x.lineTo(180,0);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(m.x,m.y,140,0,7);x.fill();x.globalAlpha=1}
+ if(S.fish){fish(S.fish.x,S.fish.y+Math.sin(S.fish.x*.03)*40);S.fish.x+=17;if(S.fish.x>1100)S.fish=null}
+ P.forEach(q=>{q.vy+=q.k=='b'?-.05:.45;q.x+=q.vx;q.y+=q.vy;q.l--;if(q.k!='b'){if(q.y>490){q.y=490;q.vy*=-.6;q.vx*=.95}if(q.x<5||q.x>795)q.vx*=-1}
+  if(q.k=='o'){x.fillStyle=q.c;x.globalAlpha=.7;x.beginPath();x.arc(q.x,q.y,q.r,0,7);x.fill();x.globalAlpha=1;x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(q.x,q.y,q.r*.8,0,7);x.stroke()}
+  else if(q.k=='d'||q.k=='b'){x.fillStyle=q.k=='b'?'rgba(255,255,255,.8)':q.c;x.beginPath();x.arc(q.x,q.y,q.r,0,7);x.fill();if(q.k=='b'){x.strokeStyle='#8cf';x.lineWidth=2;x.stroke()}}
+  else{x.fillStyle=q.c;x.save();x.translate(q.x,q.y);x.rotate(q.a+t*.12);x.fillRect(-q.r,-1.5,q.r*2,3);x.fillRect(-1.5,-q.r,3,q.r*2);x.restore()}});
+ P=P.filter(q=>q.l>0&&(q.k!='b'||q.y>-20));if(S.end&&t%3==0)burst(1,'g',Math.random()*800,-5);
+ if(S.pow&&S.pow.t>0){S.pow.t--;star(S.pow.x,S.pow.y,95+Math.sin(S.pow.t*.5)*12,S.pow.w,Math.sin(t*.2)*.15)}
+ if(S.tool&&(M.in||S.fromTile)&&S.ph=='mg'&&!(S.mg&&S.mg.done)){const o=TOOLS[S.tool],sz=S.tool=='sumustinis'&&S.mg?200*(1-.14*S.mg.bites):200;x.drawImage(o.img,M.x-o.h[0]*sz/100,M.y-o.h[1]*sz/100,sz,sz)}
+ x.restore();requestAnimationFrame(frame)
+}
+/* ----- eiga ----- */
+const main=()=>S.eyes[S.eyes.length-1],loc=()=>{const e=main();return{x:(M.x-e.x)/e.s,y:(M.y-e.y)/e.s}};
+const inE=(e,q)=>{const L={x:(q.x-e.x)/e.s,y:(q.y-e.y)/e.s};return(L.x/290)**2+((L.y+20)/125)**2<1};
+const eyeHit=()=>S.eyes.some(e=>inE(e,M));
+function setup(p){S.eyes=p.akys=='hetero'?[{x:190,y:285,s:.55},{x:610,y:285,s:.55}]:[{x:330,y:290,s:1}];S.face=buildFace(p,S.eyes)}
+function menu(){S={i:null,end:false,st:{},px:0,py:0,rot:0,cur:{i:4,akys:'blood'},ph:'m',tool:null};P=[];setup(S.cur);S.st={gush:0};tbOn(false);show('');
+ ov(`<h1>KALĖDINĖ AKIŲ KLINIKA</h1><span class=bl>${ZT.reklama}</span><br>${ZT.paantraste}<br><br>`,[[ZT.pradeti,start],['◄ Žaidimų katalogas',()=>window.openPortal()]])}
+function start(){S={i:0,ok:0,nim:0,lens:0,chaos:0,maxC:-1,weird:'',n:0,end:false,st:{},px:0,py:-600,pv:0,rot:0,tool:null};ov('');next()}
+function next(){
+ if(S.i>=EILE.length)return fin();
+ P=[];const q=EILE[S.i++];S.st={};S.mg=null;S.fish=null;S.pow=null;S.lock=null;S.disco=0;S.tool=null;S.fromTile=false;pick(null);tbOn(false);
+ S.cur=q[0]=='p'?Object.assign({i:q[1]},PACIENTAI[q[1]]):{gimine:true,akys:'n',i:q[1]+1,vardas:ZT.gimine,v:GIMINE[q[1]],dvi:GIMINE[q[1]].dvi,kas:ZT.gimine};
+ S.mood='smile';if(!S.cur.gimine){setup(S.cur);initCond(S.cur)}
+ S.px=0;S.py=-600;S.pv=0;S.rot=0;S.in=true;S.ph='in';
+ show('<i>'+(S.cur.gimine?ZT.koridorius[q[1]]:ZT.ateina)+'</i>')
+}
+function arrive(){
+ const p=S.cur;S.shake=8;
+ if(p.gimine){S.ph='g';show(`<b>${p.vardas}:</b> ${p.v.sakinys}`,p.v.atsakymai.map(a=>[a[0],()=>{if(a[2])S.nim++;S.chaos+=a[2]?1:6;if(!a[2]&&S.maxC<6){S.maxC=6;S.weird=p.vardas+' (pasidavei!)'}pow(a[2]?'#$@!':'#$#!*');S.shake=20;S.mood=a[2]?'sad':'smug';show(a[1],[[ZT.toliau,leave]])}]));return}
+ S.ph='i';show(`<b>${p.vardas}, ${p.amzius} ${ZT.metai}</b> ${p.intro}`,[[ZT.diagnozuoti,diag]])
+}
+function diag(){
+ const p=S.cur;S.ph='d';show(`<b>${p.vardas}:</b> ${p.intro}<br><i>${ZT.diagnoze}</i>`,shuf(p.dg.map((d,i)=>[d,!i])).map(d=>[d[0],()=>{
+  let pre;if(d[1]){S.ok++;pre=ZT.teisingai;beep(880,.2)}else{pre=rnd(ZT.klaidos);beep(150,.3)}
+  S.ph='mg';S.mg={n:0,done:false,bites:0,w:1,p:0};tbOn(true);show(`<i>${pre}</i> <b>${ZT.mg[p.mg]}</b>`)}]))
+}
+function leave(){S.ph='o';tbOn(false);S.tool=null;pick(null);S.out=true;show('<i>'+ZT.lyg+'</i>')}
+/* Paciento būklė nustatoma IŠ KARTO, kai pacientas įkraunamas (ne minigame metu). Minigame tik keičia šią būseną. */
+function initCond(p){const s=S.st,k=p.mg;
+ if(k=='tatu')s.scl='#0b0b10';
+ if(k=='kabl')s.hook={x:110,y:92,ox:110,oy:92,drag:false,out:false,vx:0,vy:0};
+ if(k=='les')s.lv=7;
+ if(k=='plauk'){s.hl=1;s.wb=0}
+ if(k=='kraujas')s.gush=0;
+ if(k=='poly')s.pup=[[-52,-52],[52,-52],[-52,40],[52,40]].map(q=>({x:q[0],y:q[1],r:26,dead:false}));
+ if(k=='blizg')s.gl=glit(170);
+ if(k=='sumus')s.lid=.55;
+ if(k=='aniri')s.pr=100;
+ if(k=='hetero')s.hue=205}
+function glit(n){return Array.from({length:n},()=>({x:(Math.random()-.5)*500,y:-90+Math.random()*210,c:rnd(GC),s:7+Math.random()*11}))}
+function mgDone(){const p=S.cur,m=S.mg;if(m.done)return;m.done=true;S.n++;S.chaos+=p.ch;if(p.ch>S.maxC){S.maxC=p.ch;S.weird=p.vardas+', '+p.kas}S.shake=30;tbOn(false);if(p.mg=='raktas')S.st.fixed=true;if(p.mg=='sumus'){S.st.cured=1;S.st.lid=null}
+ if(p.finale){burst(320,'g',400,250,1);S.shake=70;boomSnd()}show(p.po,[[ZT.toliau,leave]])}
+function wrong(){beep(130,.3);S.shake=14;pow(rnd(ZT.garsai));show(`<b>${ZT.netas[Math.floor(Math.random()*3)]}</b> <i>${ZT.mg[S.cur.mg]}</i>`)}
+function bite(){const m=S.mg;m.bites++;S.st.jump=22;S.shake=10;beep(300+m.bites*80,.1);pow(rnd(ZT.garsai),600,100);for(let i=0;i<14;i++)P.push({x:M.x,y:M.y,vx:(Math.random()-.5)*10,vy:-Math.random()*8,k:'g',c:'#e8b060',r:5,l:200,a:0});if(m.bites>=5)setTimeout(mgDone,600)}
+function idleTick(){const p=S.cur,s=S.st;if(!p||p.gimine||p.akys!='jaw'||S.end||!s||s.cured)return;if(s.jump>0){s.jump--;s.lid=-.25;if(!s.jump)s.lid=.55}else if(t%140==0&&S.ph!='o')s.jump=9}
+function mgTick(){
+ const m=S.mg,s=S.st,p=S.cur;if(!m||m.done&&p.mg!='plauk')return;
+ const L=loc();
+ if(p.mg=='tatu'&&!m.done&&M.down&&S.tool=='kempine'&&inE(main(),M)){m.p+=.006;const q=m.p;s.scl=q<.08?'#111':q<1?`hsl(${(q*1080)%360},100%,50%)`:'#fff';if(t%3==0)P.push({x:M.x,y:M.y,vx:(Math.random()-.5)*2,vy:-1,k:'b',r:6+Math.random()*10,l:120,a:0,c:'#fff'});if(q>=.3&&m.th<1||q>=.3&&!m.th){m.th=1;pow('OJ!');S.shake=10}if(q>=.65&&m.th<2){m.th=2;pow('#$#!*');S.shake=15}if(t%6==0)beep(200+q*500,.05);if(q>=1)mgDone()}
+ if(p.mg=='aniri'&&!m.done&&M.down&&S.tool=='kempine'&&Math.hypot(L.x,L.y+6)<(s.pr!=null?s.pr:100)+30){s.pr=(s.pr!=null?s.pr:100)-.8;if(t%3==0)P.push({x:M.x,y:M.y,vx:(Math.random()-.5)*2,vy:-1,k:'b',r:6+Math.random()*10,l:120,a:0,c:'#fff'});if(s.pr<=44){s.pr=44;mgDone()}}
+ if(p.mg=='blizg'&&!m.done){if(M.down&&S.tool=='vata')s.gl=s.gl.filter(q=>{const r=Math.hypot(L.x-q.x,L.y-q.y)>60;if(!r&&t%2==0)beep(700+Math.random()*300,.03);return r});
+  if(!s.gl.length){m.w++;if(m.w<=3){s.gl=glit(m.w==2?100:240);pow('DAR!');S.shake=14;beep(500,.3)}else mgDone()}}
+ if(p.mg=='plauk'){if(s.wb>0)s.wb*=.97;if(m.regrow){s.hl+=.12;if(s.hl>7)mgDone()}}
+ if(p.mg=='kabl'&&!m.done){const h=s.hook;if(h.drag){h.x=L.x;h.y=L.y}else if(h.out){h.x+=h.vx;h.y+=h.vy}else{h.x+=(h.ox-h.x)*.2;h.y+=(h.oy-h.y)*.2}}
+  if(p.mg=='poly'&&m.grow){const q=s.pup.find(z=>!z.dead);if(q&&q.r<44){q.r+=.8;q.x*=.9;q.y*=.9}}
+}
+function pm(e){const r=c.getBoundingClientRect();M.x=(e.clientX-r.left)/r.width*800;M.y=(e.clientY-r.top)/r.height*500;M.in=M.x>=0&&M.x<=800&&M.y>=0&&M.y<=500}
+window.onpointermove=pm;
+c.onpointerdown=e=>{pm(e);M.down=true;canvasDown()};
+window.onpointerup=e=>{pm(e);const was=S.fromTile;S.fromTile=false;if(was&&M.in){M.down=true;canvasDown()}M.down=false;canvasUp()};
+function canvasDown(){
+ const p=S.cur,m=S.mg,s=S.st;if(S.ph!='mg'||m.done||!S.tool||!eyeHit())return;
+ if(S.tool!=p.irankis){if(S.tool=='lempa')S.flash=40;return wrong()}
+ const L=loc();
+ switch(p.mg){
+ case'les':if(m.n<14){m.n++;s.lv=Math.max(1,7-Math.floor(m.n/2));P.push({x:M.x,y:M.y,vx:(Math.random()-.5)*14,vy:-16,k:'o',c:rnd(LC),r:34,l:60,a:0});beep(250+m.n*50,.08,'triangle',.1);S.shake=6;if(m.n<14)show(`<b>${ZT.lesInfo}: ${m.n}</b>`);else show(ZT.lesPask,[[ZT.lesBtn,boom]])}break;
+ case'kabl':if(Math.hypot(L.x-s.hook.x,L.y-s.hook.y)<70)s.hook.drag=true;break;
+ case'plauk':if(!m.regrow&&s.hl>0&&Math.hypot(L.x-92,L.y-96)<150){s.hl=Math.max(0,s.hl-.26);s.wb=3;beep(600,.05);pow('ČIUP!',600,110);S.shake=8;if(s.hl<.02){s.hl=0;setTimeout(()=>{pow('???');m.regrow=true},500)}}break;
+ case'kraujas':s.gush++;beep(200,.2);S.shake=12;pow(rnd(ZT.garsai));if(s.gush>=3){s.tears=0;burst(160,'d',main().x,main().y+80,1);S.shake=40;boomSnd();mgDone()}break;
+ case'poly':{const q=s.pup.find(z=>!z.dead&&Math.hypot(L.x-z.x,L.y+6-z.y)<z.r+16);if(q){q.dead=true;m.n++;burst(30,'g',M.x,M.y);beep(900,.1);pow('PLOP!');if(m.n>=3){m.grow=true;setTimeout(mgDone,900)}}}break;
+ case'raktas':m.n++;S.flash=40;S.shake=10;beep(500+m.n*200,.2);if(m.n>=2){S.lock=0;pow('SPRAGT!',560,120);setTimeout(mgDone,1200)}break;
+ case'hetero':m.n++;s.hue=(s.hue||205)+90;burst(30,'g',M.x,M.y);beep(700,.1);S.shake=8;if(m.n>=3){S.rain=true;setTimeout(mgDone,700)}break;
+ case'disco':m.n++;s.spark=60;S.flash=30;burst(40,'g',M.x,M.y);beep(900,.1);if(m.n>=3){S.disco=260;pow('DISKOTEKA!',600,160);setTimeout(mgDone,1200)}break;
+ case'sumus':bite();break}
+}
+function canvasUp(){const m=S.mg;if(!m||S.cur.mg!='kabl'||m.done)return;const h=S.st.hook;if(!h.drag)return;h.drag=false;
+ if(Math.hypot(h.x-h.ox,h.y-h.oy)>110){h.out=true;h.vx=22;h.vy=-34;S.fish={x:-260,y:300};pow('ŠVYT!');S.shake=30;boomSnd();S.st.lid=0;setTimeout(()=>{S.st.lid=null;mgDone()},1000)}else beep(120,.2)}
+function boom(){const m=S.mg;m.done=true;S.st.lv=0;const e=main();burst(240,'o',e.x,e.y,1);S.shake=80;pow('BUUUM!!!',400,150);boomSnd();S.lens+=14+240;S.n++;S.chaos+=S.cur.ch;if(S.cur.ch>S.maxC){S.maxC=S.cur.ch;S.weird=S.cur.vardas+', '+S.cur.kas}tbOn(false);show(S.cur.po,[[ZT.toliau,leave]])}
+function fin(){
+ S.end=true;S.cur=null;S.mg=null;S.ph='e';tbOn(false);show('');const ch=Math.min(100,S.chaos*3);
+ ov(`<h1>${ZT.ataskaita}</h1><div style="font-size:17px">${ZT.aPriimta}: <b>${S.n}</b> | ${ZT.aAtspeta}: <b>${S.ok} / ${S.n}</b><br>${ZT.aNim}: <b>${S.nim}</b> | ${ZT.aLesiai}: <b>${S.lens}</b><br>${ZT.aKeisciausias}: <b>${S.weird}</b><br>${ZT.aChaosas}: <b>${ch}% – ${ZT.chaosas[ch<25?0:ch<50?1:ch<75?2:3]}</b><br><br>${ZT.sveikinimas}<br><i>${ASMENINIS_SVEIKINIMAS}</i></div><br>`,[[ZT.isNaujo,menu]])
+}
+buildTB();$('mu').textContent=ZT.garsOn;menu();frame();
+</script>
+<script>
+/* =====================================================================
+   RETRO FLASH PORTALAS – redaguoti čia.
+   KATEGORIJOS – kortelių skirtukai. ZINUTES – juokingi pranešimai
+   neveikiantiems žaidimams. VIRSELIAI – vienas žaidimas = vienas objektas:
+     t: pavadinimas ('eilutė 1|eilutė 2'), tg: kategorijos, sek: skiltis,
+     b: rėmelio spalva, c: fono spalvos, bg: fono raštas (0-3),
+     f: [x,y,spindulys] veido vieta, o: veido savybės, p: [daiktas,x,y,dydis]
+   Tikrasis žaidimas turi id:'zaidimas' (nupieštas funkcijoje zaidimoVirselis).
+   ===================================================================== */
+(()=>{
+const E=i=>document.getElementById(i),H=document.documentElement;
+const KATEGORIJOS=[['visi','Visi žaidimai'],['princeses','Princesės'],['ligonine','Ligoninė'],['grozis','Grožio salonas'],['kaledos','Kalėdos']];
+const SEKCIJOS={nauji:['NAUJI ŽAIDIMAI',''],top:['POPULIARIAUSI','t2'],op:['OPERACIJOS','t3']};
+const ZINUTES=['Šis žaidimas dar neatrakintas!','Žaidimas kraunamas nuo 2012 metų…','Klaida 404: princesė išėjo pietų.','Reikalingas Flash Player 9. Turi tik 10. Per daug moderni.','Šį žaidimą atrakinsi surinkęs 5 000 000 deimantų.','Gydytojas išvyko atostogų. Grįš netrukus (2013 m.).'];
+const ST='stroke="#3b0060" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
+const VIRSELIAI=[
+{t:'MAŽOSIOS PRINCESĖS|NUGAROS OPERACIJA',tg:'princeses ligonine',sek:'nauji',b:'#ff2fa0',c:['#ff6fd8','#7b2dff'],bg:0,f:[92,84,46],o:{hair:'#ffe14d',skin:'#ffd9b8',pig:1,crown:1,cry:1,mouth:'wail'},p:['spine',232,78,.92],st:'NAUJA!'},
+{t:'PRINCESĖS|GREITOJI',tg:'princeses ligonine',sek:'nauji',b:'#1ec8c8',c:['#27d3d3','#1b6bff'],bg:1,f:[208,88,48],o:{hair:'#8a3b12',skin:'#ffd9b8',cap:'#ff5cc0',mask:1,eye:'big',iris:'#2a9d3a',mouth:'o'},p:['cross',78,72,.95]},
+{t:'KŪDIKIO PIRMOJI|OPERACIJA',tg:'ligonine',sek:'nauji',b:'#ff8a00',c:['#ffe14d','#ff7a3d'],bg:2,f:[150,84,56],o:{hair:'#ffcf80',skin:'#ffe0c4',cry:1,mouth:'wail'},p:['bottle',252,98,.75],q:['syringe',48,100,.7]},
+{t:'LĖLYTĖS PLASTIKOS|KATASTROFA',tg:'grozis',sek:'nauji',b:'#9b4dff',c:['#ff4fa3','#b100d9'],bg:3,f:[150,84,52],o:{hair:'#222',skin:'#ffd9b8',eye:'x',mouth:'lips'},p:['syringe',54,92,.85],q:['syringe',248,88,.85]},
+{t:'PRINCESĖS BLIZGUS|MAKIAŽAS',tg:'princeses grozis',sek:'top',b:'#c15cff',c:['#c07bff','#ff9ee8'],bg:0,f:[100,86,48],o:{hair:'#7a2bff',skin:'#ffe0c4',crown:1,iris:'#ff2fa0',mouth:'smile'},p:['wand',232,84,1.05]},
+{t:'SKUBI AKIŲ|PAGALBA',tg:'ligonine',sek:'top',b:'#17a9d6',c:['#7dffb0','#17a9d6'],bg:1,f:[88,88,46],o:{hair:'#c2007a',skin:'#ffd9b8',eye:'spiral',patch:1,mouth:'o'},p:['chart',226,80,.95]},
+{id:'zaidimas',t:'KALĖDINĖ|AKIŲ KLINIKA',tg:'kaledos ligonine',sek:'top',b:'#ffe14d',st:'NAUJA!'},
+{t:'PAMIŠĘS|DANTISTAS',tg:'ligonine',sek:'top',b:'#ff3f6a',c:['#ff9a3d','#e0004d'],bg:2,f:[90,84,48],o:{hair:'#5a2a00',skin:'#ffd9b8',mouth:'teeth',eye:'big'},p:['tooth',222,80,.95]},
+{t:'KŪDIKIO PIRMASIS|GROŽIO SALONAS',tg:'grozis princeses',sek:'op',b:'#3bd6ff',c:['#ffc2f0','#5ee6ff'],bg:1,f:[150,84,54],o:{hair:'#ff9ad0',skin:'#ffe0c4',iris:'#9b4dff',mouth:'smile'},p:['wand',250,92,.8],q:['bottle',50,102,.7]},
+{t:'KALĖDŲ LIGONINĖS|BEPROTYSTĖ',tg:'kaledos ligonine',sek:'op',b:'#e8132b',c:['#1fc15b','#0b5d3a'],bg:3,f:[92,88,46],o:{hair:'#fff',skin:'#ffd9b8',hat:1,eye:'big',mouth:'o'},p:['tree',230,82,.95]},
+{t:'PRINCESĖS PĖDOS|OPERACIJA',tg:'princeses ligonine',sek:'op',b:'#6a5cff',c:['#6aa8ff','#a020f0'],bg:0,f:[66,70,38],o:{hair:'#ffd21f',skin:'#ffd9b8',crown:1,cry:1,mouth:'wail'},p:['foot',182,86,1.2]},
+{t:'ĮŽYMYBĖS NOSIES|OPERACIJA',tg:'grozis',sek:'op',b:'#ff2f7a',c:['#ffd24d','#ff2f7a'],bg:1,f:[96,88,48],o:{hair:'#111',skin:'#ffd0a8',mouth:'wail',cry:1,band:1},p:['nose',226,84,1.05]},
+{t:'ANTAKIŲ|AVARIJA!',tg:'grozis',sek:'op',b:'#00b8a9',c:['#b2ff59','#00b8a9'],bg:3,f:[84,88,44],o:{hair:'#ff7a00',skin:'#ffd9b8',eye:'x',mouth:'teeth'},p:['brows',226,82,1]}
+];
+/* ---------- piešimo detalės ---------- */
+const SPK='M0 -10Q2 -2 10 0Q2 2 0 10Q-2 2 -10 0Q-2 -2 0 -10Z';
+const spark=(x,y,s,c)=>`<path d="${SPK}" transform="translate(${x} ${y}) scale(${s})" fill="${c}" stroke="#fff" stroke-width="1.2"/>`;
+function fonas(d,u){const[a,b]=d.c;let s=`<defs><linearGradient id="g${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+ if(d.bg==1)s+=`<pattern id="p${u}" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="6" fill="#fff" opacity=".35"/><circle cx="23" cy="23" r="4" fill="#fff" opacity=".28"/></pattern>`;
+ if(d.bg==2)s+=`<pattern id="p${u}" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="12" height="24" fill="#fff" opacity=".25"/></pattern>`;
+ if(d.bg==3)s+=`<pattern id="p${u}" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fff" opacity=".25"/><rect x="20" y="20" width="20" height="20" fill="#fff" opacity=".25"/></pattern>`;
+ s+=`</defs><rect width="300" height="220" fill="url(#g${u})"/>`;
+ if(d.bg==0){s+='<g fill="#fff" opacity=".28">';for(let k=0;k<12;k++){const A=k*Math.PI/6,B=A+.27;s+=`<path d="M${d.f[0]} ${d.f[1]}L${d.f[0]+500*Math.cos(A)} ${d.f[1]+500*Math.sin(A)}L${d.f[0]+500*Math.cos(B)} ${d.f[1]+500*Math.sin(B)}Z"/>`}s+='</g>'}
+ else s+=`<rect width="300" height="220" fill="url(#p${u})"/>`;return s}
+function veidas(cx,cy,r,o){const ey=o.eye||'big',ir=o.iris||'#17a9d6';
+ let s=`<g transform="translate(${cx} ${cy}) scale(${r/50})" ${ST}>`;
+ if(o.pig)s+=`<circle cx="-66" cy="26" r="18" fill="${o.hair}"/><circle cx="66" cy="26" r="18" fill="${o.hair}"/>`;
+ s+=`<ellipse cy="-6" rx="60" ry="58" fill="${o.hair}"/><ellipse cy="4" rx="49" ry="52" fill="${o.skin}"/><path d="M-50 -6Q-34 -52 0 -50Q34 -52 50 -6Q30 -30 0 -20Q-30 -30 -50 -6Z" fill="${o.hair}"/>`;
+ s+=`<circle cx="-32" cy="24" r="9" fill="#ff6fa0" stroke="none" opacity=".7"/><circle cx="32" cy="24" r="9" fill="#ff6fa0" stroke="none" opacity=".7"/>`;
+ for(const dx of[-20,20]){
+  if(ey=='x')s+=`<path d="M${dx-10} -10L${dx+10} 10M${dx+10} -10L${dx-10} 10" stroke-width="6" fill="none"/>`;
+  else if(ey=='spiral')s+=`<circle cx="${dx}" cy="0" r="14" fill="#fff"/><circle cx="${dx}" cy="0" r="9" fill="none" stroke-width="3"/><circle cx="${dx}" cy="0" r="3.5" fill="#000"/>`;
+  else s+=`<ellipse cx="${dx}" cy="0" rx="14" ry="${ey=='big'?20:17}" fill="#fff"/><circle cx="${dx}" cy="3" r="9" fill="${ir}"/><circle cx="${dx}" cy="3" r="4" fill="#000" stroke="none"/><circle cx="${dx-3}" cy="-2" r="3.5" fill="#fff" stroke="none"/>`}
+ if(o.patch)s+=`<ellipse cx="20" cy="0" rx="17" ry="21" fill="#222"/><path d="M-50 -14L50 -28" stroke-width="3" fill="none"/>`;
+ if(o.cry)s+=`<path d="M-28 22Q-36 42 -28 48Q-20 42 -28 22Z" fill="#6cf" stroke-width="2.5"/><path d="M28 22Q36 42 28 48Q20 42 28 22Z" fill="#6cf" stroke-width="2.5"/>`;
+ const M={smile:'<path d="M-14 28Q0 46 14 28Z" fill="#c2007a"/>',o:'<ellipse cy="36" rx="9" ry="12" fill="#7a0040"/>',wail:'<path d="M-22 26Q0 14 22 26Q18 54 0 54Q-18 54 -22 26Z" fill="#7a0040"/><ellipse cy="48" rx="10" ry="5" fill="#ff6f9f" stroke="none"/>',teeth:'<path d="M-26 26Q0 58 26 26Z" fill="#fff"/><path d="M-14 33V41M0 36V46M14 33V41" stroke-width="2"/>',lips:'<ellipse cy="36" rx="22" ry="12" fill="#e6003c"/><path d="M-22 36H22" stroke-width="2"/>'};
+ s+=M[o.mouth||'smile'];
+ if(o.mask)s+=`<path d="M-48 22Q0 12 48 22L40 52Q0 64 -40 52Z" fill="#7fe8ff"/>`;
+ if(o.cap)s+=`<path d="M-54 -6Q-52 -64 0 -64Q52 -64 54 -6Q0 -26 -54 -6Z" fill="${o.cap}"/><circle cx="0" cy="-64" r="6" fill="#fff"/>`;
+ if(o.hat)s+=`<path d="M-48 -26Q-40 -86 14 -84Q4 -66 44 -34Z" fill="#e8132b"/><rect x="-52" y="-36" width="104" height="18" rx="9" fill="#fff"/><circle cx="16" cy="-88" r="11" fill="#fff"/>`;
+ if(o.crown)s+=`<path d="M-28 -50L-34 -82L-14 -64L0 -88L14 -64L34 -82L28 -50Z" fill="#ffd21f"/><circle cx="0" cy="-70" r="4" fill="#f0c"/>`;
+ if(o.band)s+=`<g transform="rotate(-16) translate(14 -30)"><rect x="-22" y="-8" width="44" height="16" rx="5" fill="#fff"/><path d="M-5 -4v8M-9 0h8" stroke="#f33" stroke-width="2.5"/></g>`;
+ return s+'</g>'}
+const DAIKTAI={
+spine:`<rect x="-34" y="-50" width="68" height="100" rx="8" fill="#12124a"/><g fill="#f4ecd0">${[0,1,2,3,4,5].map(j=>`<rect x="-14" y="${-44+j*15}" width="28" height="11" rx="5"/>`).join('')}</g><circle r="42" fill="none" stroke="#ff2a2a" stroke-width="4" stroke-dasharray="6 5"/>`,
+cross:`<rect x="-42" y="-42" width="84" height="84" rx="16" fill="#fff"/><path d="M-9 -30h18v21h21v18h-21v21h-18v-21h-21v-18h21z" fill="#ff1f4b"/>`,
+bottle:`<rect x="-20" y="-10" width="40" height="58" rx="10" fill="#bff"/><rect x="-20" y="14" width="40" height="34" rx="10" fill="#ff8ad8"/><rect x="-24" y="-18" width="48" height="12" rx="5" fill="#ffe14d"/><path d="M-12 -18Q-12 -48 0 -48Q12 -48 12 -18Z" fill="#ffd9a0"/>`,
+syringe:`<g transform="rotate(-35)"><rect x="-12" y="-30" width="24" height="60" rx="5" fill="#dff"/><rect x="-12" y="0" width="24" height="30" fill="#7cff6a"/><rect x="-22" y="-34" width="44" height="8" rx="3" fill="#ff5cc0"/><rect x="-3" y="-60" width="6" height="28" fill="#ccc"/><path d="M-3 30L0 66L3 30Z" fill="#ddd"/></g>`,
+wand:`<path d="M-34 44L16 -6" stroke-width="10" fill="none"/><path d="M-34 44L16 -6" stroke="#ff5cc0" stroke-width="4" fill="none"/><path d="M22 -50Q26 -10 62 -6Q26 0 22 44Q18 0 -18 -6Q18 -10 22 -50Z" transform="translate(-6 0) scale(.85)" fill="#ffe14d"/>`,
+chart:`<rect x="-38" y="-48" width="76" height="96" rx="6" fill="#fff"/><g stroke="none" fill="#000" font-family="Arial" font-weight="900" text-anchor="middle"><text y="-16" font-size="34">E</text><text y="6" font-size="20">F P</text><text y="24" font-size="13">T O Z</text><text y="38" font-size="8">L P E D</text></g>`,
+tooth:`<path d="M-32 -30Q-32 -50 -12 -45Q0 -41 12 -45Q32 -50 32 -30Q32 0 20 14Q16 50 7 50Q0 50 0 26Q0 50 -7 50Q-16 50 -20 14Q-32 0 -32 -30Z" fill="#fff"/><circle cx="-9" cy="-20" r="8" fill="#3a2a2a"/><path d="M26 -50L48 -70M32 -42L54 -62" stroke-width="5" fill="none"/>`,
+tree:`<path d="M0 -50L24 -16H10L32 14H12L38 44H-38L-12 14H-32L-10 -16H-24Z" fill="#21c05a"/><rect x="-8" y="44" width="16" height="10" fill="#8a4b1c"/><path d="${SPK}" transform="translate(0 -54) scale(1.6)" fill="#ffe14d"/><circle cx="-14" cy="20" r="6" fill="#e8132b"/><circle cx="12" cy="-2" r="6" fill="#ffe14d"/><circle cx="16" cy="30" r="6" fill="#5cf"/><rect x="-30" y="2" width="22" height="9" rx="3" fill="#fff"/><path d="M-21 3v7M-25 6.5h8" stroke="#f33" stroke-width="2"/>`,
+foot:`<path d="M-26 -10Q-30 -36 -8 -40Q14 -42 20 -16Q28 14 22 38Q16 54 -6 52Q-30 50 -26 -10Z" fill="#ffd9b8"/>${[[-20,-46,7],[-8,-53,8],[5,-55,8],[17,-50,7],[26,-40,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ffd9b8"/>`).join('')}<g transform="rotate(-18)"><rect x="-34" y="16" width="62" height="18" fill="#fff"/><path d="M-4 20v10M-9 25h10" stroke="#f33" stroke-width="3"/></g>`,
+nose:`<path d="M-6 -50Q10 -20 24 10Q36 34 14 40Q4 46 -4 40Q-26 44 -22 22Q-6 6 -6 -50Z" fill="#ffd0a8"/><circle cx="-6" cy="32" r="5" fill="#a0523a"/><circle cx="12" cy="32" r="5" fill="#a0523a"/><rect x="-18" y="2" width="44" height="12" rx="3" fill="#fff" transform="rotate(-28 4 8)"/><rect x="-18" y="2" width="44" height="12" rx="3" fill="#fff" transform="rotate(28 4 8)"/>`,
+brows:`<path d="M-50 10Q-30 -26 0 0Q-28 -6 -50 10Z" fill="#5a2a00" transform="scale(1.2)"/><path d="M-46 34Q-24 22 -4 36Q-24 30 -46 34Z" fill="#999"/><path d="M-20 -48L-8 50M-10 -50L-2 48" stroke-width="5" fill="none" transform="translate(40 0)"/><path d="M-40 58Q-36 44 -30 52Q-26 40 -22 54" fill="none" stroke="#777" stroke-width="3"/>`
+};
+const daiktas=(p)=>p?`<g transform="translate(${p[1]} ${p[2]}) scale(${p[3]})" ${ST}>${DAIKTAI[p[0]]}</g>`:'';
+function pavadinimas(t,y,fs,fill,stk,w0){const l=t.length;const w=Math.min(w0||284,l*fs*.64);
+ const a=`x="150" y="${y}" font-size="${fs}" text-anchor="middle" textLength="${w}" lengthAdjust="spacingAndGlyphs" font-family="Impact,'Arial Black',sans-serif" font-weight="900"`;
+ return `<text ${a} fill="#000" stroke="#000" stroke-width="9" stroke-linejoin="round" transform="translate(3 3)">${t}</text><text ${a} fill="${fill}" stroke="${stk}" stroke-width="6" stroke-linejoin="round" paint-order="stroke">${t}</text>`}
+function sparkles(i){return[[24,26,1,'#fff'],[274,28,1.2,'#ffe14d'],[36,142,.9,'#ffe14d'],[266,146,1,'#fff'],[152,16,.8,'#fff']].map(([x,y,s,c])=>spark(x+i*7%18,y+i*5%12,s,c)).join('')}
+function virselis(d,i,u){
+ if(d.id=='zaidimas')return zaidimoVirselis(u);
+ const [l1,l2]=d.t.split('|');
+ return `<svg viewBox="0 0 300 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">${fonas(d,u)}${sparkles(i)}${daiktas(d.q)}${veidas(...d.f,d.o)}${daiktas(d.p)}${pavadinimas(l1,176,30,'#ffe14d','#3b0060')}${pavadinimas(l2,209,30,'#fff','#c2007a')}</svg>`}
+/* TIKRASIS ŽAIDIMAS – akių klinikos viršelis */
+function zaidimoVirselis(u){
+ const lash=[-68,-48,-28,-8,12,32,52,72].map(a=>{const t=(a-90)*Math.PI/180,x=92*Math.cos(t),y=58*Math.sin(t);return`<path d="M${x} ${y}L${x*1.18} ${y*1.3}" stroke-width="6" fill="none"/>`}).join('');
+ const star=[...Array(16)].map((_,k)=>{const r=k%2?22:34,a=k*Math.PI/8;return`${(r*Math.cos(a)).toFixed(1)},${(r*Math.sin(a)).toFixed(1)}`}).join(' ');
+ const snow=[[18,64],[60,20],[120,10],[190,12],[284,98],[18,112],[284,150],[240,136]].map(([x,y],k)=>spark(x,y,.7+k%3*.3,'#fff')).join('');
+ return `<svg class="gcv" viewBox="0 0 300 220" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="ir${u}"><stop offset="0" stop-color="#ffe14d"/><stop offset=".35" stop-color="#2ad4d4"/><stop offset=".8" stop-color="#1b6bff"/><stop offset="1" stop-color="#7b1fa2"/></radialGradient></defs>${snow}
+ <g transform="translate(150 86) scale(.8)" ${ST}>${lash}<ellipse rx="92" ry="58" fill="#fff" stroke-width="5"/>
+  <g fill="none" stroke="#e8132b" stroke-width="2"><path d="M-86 -6Q-66 -12 -50 -2M-84 12Q-64 16 -48 6M86 -4Q66 -12 50 0M84 14Q64 16 48 6M-70 -30Q-56 -24 -46 -18M70 -30Q56 -24 46 -18"/></g>
+  <circle r="38" fill="url(#ir${u})" stroke-width="4"/><circle r="16" fill="#000" stroke="none"/><circle cx="-13" cy="-15" r="10" fill="#fff" stroke="none"/><circle cx="12" cy="10" r="4.5" fill="#fff" stroke="none"/>
+  <g transform="translate(-34 -34) rotate(-22)"><path d="M-34 0Q-26 -52 10 -58Q4 -40 36 -2Z" fill="#e8132b"/><rect x="-40" y="-6" width="80" height="17" rx="8" fill="#fff"/><circle cx="12" cy="-60" r="11" fill="#fff"/></g></g>
+ <g ${ST}><path d="M248 196L176 116" stroke-width="9" fill="none"/><path d="M248 196L176 116" stroke="#dde" stroke-width="3.5" fill="none"/><path d="M262 184L182 110" stroke-width="9" fill="none"/><path d="M262 184L182 110" stroke="#dde" stroke-width="3.5" fill="none"/></g>
+ ${daiktas(['syringe',44,134,.55])}${veidas(40,46,26,{hair:'#8a3b12',skin:'#ffd9b8',cap:'#27d3d3',mask:1,mouth:'o',eye:'big'})}
+ <g transform="translate(256 38) rotate(12)" ${ST}><polygon points="${star}" fill="#e8132b"/><text y="-3" font-family="Impact,sans-serif" font-size="13" fill="#fff" stroke="none" text-anchor="middle">NAUJA</text><text y="11" font-family="Impact,sans-serif" font-size="10" fill="#ffe14d" stroke="none" text-anchor="middle">NEMOKAMAI!</text></g>
+ ${pavadinimas('KALĖDINĖ',178,40,'#fff','#e8132b',250)}${pavadinimas('AKIŲ KLINIKA',212,32,'#ffe14d','#3b0060',270)}</svg>`}
+/* ---------- katalogas ---------- */
+const gal=E('pGal'),tabs=E('pTabs'),L=E('launch');
+const GAME=VIRSELIAI.findIndex(d=>d.id=='zaidimas');
+let last='';
+VIRSELIAI.forEach((d,i)=>{
+ if(d.sek!=last){last=d.sek;const [n,k]=SEKCIJOS[d.sek];const r=document.createElement('div');r.className='rb '+k;r.textContent=n;gal.appendChild(r)}
+ const c=document.createElement('div');c.className='cd';c.style.setProperty('--b',d.b);c.dataset.t=d.tg;c.dataset.i=i;c.tabIndex=0;c.setAttribute('role','button');
+ const pl=(2413902-i*181237+(i%3)*77).toLocaleString('lt-LT').replace(/,/g,' ');
+ c.innerHTML=(d.st?`<div class="stk">${d.st}</div>`:'')+`<div class="cv"${d.id?' style="background:#6a1fd0 repeating-conic-gradient(at 50% 45%,#8e24aa 0 7.5deg,#2ad4d4 7.5deg 15deg)"':''}>${virselis(d,i,'c'+i)}</div><div class="nm"><i>${'★★★★★'.slice(0,4+(i%2))}${'☆'.repeat(1-i%2)}</i><span>Žaista: ${pl}</span></div>`;
+ c.onclick=()=>d.id?atidaryti(c):klaida();c.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();c.click()}};
+ gal.appendChild(c)});
+KATEGORIJOS.forEach(([k,n],j)=>{const t=document.createElement('span');t.className='tab'+(j?'':' on');t.textContent=n;t.onclick=()=>{[...tabs.children].forEach(x=>x.classList.toggle('on',x==t));gal.scrollTop=0;
+ gal.querySelectorAll('.cd').forEach(c=>c.classList.toggle('hide',k!='visi'&&!c.dataset.t.split(' ').includes(k)));gal.querySelectorAll('.rb').forEach(r=>r.classList.toggle('hide',k!='visi'))};tabs.appendChild(t)});
+/* ---------- netikras dialogas ---------- */
+let zi=0;function klaida(m){E('dlgT').textContent=m||ZINUTES[zi++%ZINUTES.length];E('dlg').style.display='flex'}
+E('dlgOk').onclick=()=>E('dlg').style.display='none';E('pAd').onclick=()=>klaida('Norėdamas atsiimti prizą, užpildyk 14 anketų. Prizas: šypsenėlė.');
+/* ---------- žaidimo viršelio išplėtimas ---------- */
+let tm;
+function atidaryti(card){const r=card.querySelector('.cv').getBoundingClientRect();
+ E('lSvg').innerHTML=zaidimoVirselis('l');L.className='';
+ L.style.cssText=`display:block;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+ void L.offsetWidth;L.classList.add('go');clearTimeout(tm);tm=setTimeout(()=>L.classList.add('rdy'),2100)}
+function uzdaryti(){clearTimeout(tm);L.className='';L.style.display='none'}
+E('lBack').onclick=uzdaryti;
+E('lPlay').onclick=()=>{uzdaryti();E('portal').style.display='none';H.classList.remove('pp');window.start()};
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(E('dlg').style.display=='flex')E('dlg').style.display='none';else if(L.style.display=='block')uzdaryti()}});
+window.openPortal=()=>{E('portal').style.display='flex';H.classList.add('pp')};
+H.classList.add('pp');
+})();
+</script></body></html>
